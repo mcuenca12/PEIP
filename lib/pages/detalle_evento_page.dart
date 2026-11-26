@@ -56,15 +56,15 @@ class _DetalleEventoPageState extends State<DetalleEventoPage> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Container(
+                ImagenEvento(
+          imagenPath: e.imagenPath,
+          color: colorImagenEvento(e.idEvento),
+          width: double.infinity,
           height: 140,
-          decoration: BoxDecoration(
-              color: colorImagenEvento(e.idEvento),
-              borderRadius: BorderRadius.circular(18)),
-          child: Center(
-              child: Icon(iconoDe(widget.categoria.icono),
-                  size: 64, color: Colors.white)),
+          borderRadius: BorderRadius.circular(18),
+          child: Icon(iconoDe(widget.categoria.icono), size: 64, color: Colors.white),
         ),
+        
         const SizedBox(height: 16),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(

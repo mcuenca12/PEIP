@@ -5,6 +5,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_shadows.dart';
 import '../utils/formato.dart';
+import 'imagen_evento.dart';
 import 'peip_badge.dart';
 
 class EventCard extends StatelessWidget {
@@ -49,10 +50,15 @@ class EventCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Stack(
+                               Stack(
                   children: [
-                    Container(height: 120, color: colorImagenEvento(evento.idEvento)),
-                    if (porcentajeAfinidad != null)
+                    ImagenEvento(
+                      imagenPath: evento.imagenPath,
+                      color: colorImagenEvento(evento.idEvento),
+                      width: double.infinity,
+                      height: 120,
+                    ),
+                    if (porcentajeAfinidad != null)  
                       Positioned(
                         top: 10,
                         left: 10,

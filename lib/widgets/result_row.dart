@@ -4,6 +4,7 @@ import '../model/models.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
 import '../utils/formato.dart';
+import 'imagen_evento.dart';
 import 'peip_badge.dart';
 
 class ResultRow extends StatelessWidget {
@@ -29,15 +30,14 @@ class ResultRow extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
+                child: Row(
           children: [
-            Container(
+            ImagenEvento(
+              imagenPath: evento.imagenPath,
+              color: colorImagenEvento(evento.idEvento),
               width: 44,
               height: 44,
-              decoration: BoxDecoration(
-                color: colorImagenEvento(evento.idEvento),
-                borderRadius: BorderRadius.circular(10),
-              ),
+              borderRadius: BorderRadius.circular(10),
               child: Icon(iconoDe(categoria.icono), color: Colors.white, size: 22),
             ),
             const SizedBox(width: 12),
