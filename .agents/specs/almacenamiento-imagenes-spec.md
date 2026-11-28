@@ -4,7 +4,7 @@
 - ID: SPEC-004
 - Fecha: 2026-11-18
 - Autor: Jacobo Sandoval (Bloque D, entrega 4)
-- Estado: APPROVED
+- Estado: COMPLETED
 - Épica relacionada: Épica 6 - Almacenamiento de imágenes (HU-17, HU-18). Ver .agents/memory/epics.md
 
 ## Contexto y Objetivo

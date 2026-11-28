@@ -5,7 +5,7 @@
 - Spec asociada: [SPEC-004](../specs/almacenamiento-imagenes-spec.md)
 - Autor: Jacobo Sandoval (Bloque D, entrega 4)
 - Fecha: 2026-11-20
-- Estado: READY_FOR_TASKS
+- Estado: COMPLETED
 
 ## Resumen de la Solución
 La imagen se guarda en Supabase Storage y en la tabla `evento` solo queda su

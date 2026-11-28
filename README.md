@@ -77,6 +77,15 @@ español-inglés, contra título, descripción, categoría y etiquetas del event
 completo de Postgres, con `tsvector`, índice GIN y una tabla de sinónimos
 (`supabase/01_schema.sql`).
 
+## Imágenes de portada
+
+Las imágenes de los eventos viven en Supabase Storage, en el bucket público
+`portadas`, y en la tabla `evento` solo se guarda su ruta (`imagen_path`). El
+bucket y su política se crean con `supabase/04_storage.sql`, que se ejecuta
+después de los otros tres scripts. Solo un usuario con sesión puede subir, y
+solo dentro de la carpeta con su uuid. Si un evento no tiene imagen o no
+carga, se ve el bloque de color de siempre.
+
 ## Pruebas
 
 ```

@@ -110,8 +110,11 @@ bloque antes de escribir código.
   cliente y la sesión.
 - Mateo tiene los modelos serializados, los estados de carga y error, y las
   pruebas. Los servicios quedan bloqueados hasta que exista el cliente.
-- Jacobo entra por `crear_evento_page.dart`, donde `imagenPath` ya se conserva
-  al guardar.
+- Jacobo cerró las imágenes de portada: bucket público `portadas` con subida
+  solo en la carpeta propia (`supabase/04_storage.sql`), `ImagenService`, el
+  widget `ImagenEvento` con el bloque de color como respaldo, y la subida desde
+  `crear_evento_page.dart` con `image_picker`. En la base solo se guarda la
+  ruta, en `evento.imagen_path`.
 
 ### Decisiones resueltas
 

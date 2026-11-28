@@ -6,7 +6,7 @@
 - Spec asociada: [SPEC-004](../specs/almacenamiento-imagenes-spec.md)
 - Autor: Jacobo Sandoval (Bloque D, entrega 4)
 - Fecha: 2026-11-20
-- Estado general: NOT_STARTED
+- Estado general: DONE
 
 ## Resumen de Progreso
 - [ ] Tarea 1: Bucket y política en Storage
