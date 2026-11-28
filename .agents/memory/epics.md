@@ -9,7 +9,7 @@ del desarrollo.
 ## Estado Global de Épicas
 
 - [x] Base Técnica: navegación, componentes reutilizables y pantallas
-- [ ] Épica 1: Autenticación y gestión de usuarios
+- [x] Épica 1: Autenticación y gestión de usuarios
 - [ ] Épica 2: Persistencia de la información
 - [ ] Épica 3: Descubrimiento, búsqueda y recomendación
 - [ ] Épica 4: Publicación y gestión de eventos
@@ -36,20 +36,20 @@ memoria y debe pasar a operar contra la base de datos.
 
 ## Épica 1: Autenticación y gestión de usuarios
 
-- [ ] **HU-01: Registro de cuenta**
+- [x] **HU-01: Registro de cuenta**
   - Como visitante quiero crear una cuenta con mi correo y ciudad para empezar
     a recibir recomendaciones.
   - Criterios: la credencial se gestiona con el servicio de autenticación y no
     se guarda en tablas propias; se crea un perfil asociado a la cuenta;
     correos duplicados se rechazan con mensaje claro.
 
-- [ ] **HU-02: Inicio y cierre de sesión**
+- [x] **HU-02: Inicio y cierre de sesión**
   - Como usuario registrado quiero iniciar sesión para acceder a mi
     información.
   - Criterios: credenciales inválidas muestran error sin salir de la pantalla;
     cerrar sesión regresa al login y limpia el estado.
 
-- [ ] **HU-03: Sesión persistente**
+- [x] **HU-03: Sesión persistente**
   - Como usuario quiero que la aplicación me recuerde para no escribir mis
     datos cada vez que la abro.
   - Criterios: con sesión activa la aplicación entra directamente a la

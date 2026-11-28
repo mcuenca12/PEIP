@@ -5,7 +5,7 @@
 - Spec asociada: [SPEC-002](../specs/autenticacion-sesion-spec.md)
 - Autor: Alejandro Arango (Bloque B, entrega 4)
 - Fecha: 2026-11-16
-- Estado: DRAFT
+- Estado: COMPLETED
 
 ## Resumen de la Solución
 Se conecta la aplicación con Supabase y se reemplaza la comparación contra `MockData.usuarios` por Supabase Auth.

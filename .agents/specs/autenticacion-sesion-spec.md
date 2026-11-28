@@ -4,7 +4,7 @@
 - ID: SPEC-002
 - Fecha: 2026-11-16
 - Autor: Alejandro Arango (Bloque B, entrega 4)
-- Estado: DRAFT
+- Estado: COMPLETED
 - Épica relacionada: Épica 1 - Autenticación y gestión de usuarios (HU-01, HU-02, HU-03). Toca también RF-02 (onboarding de intereses). Ver .agents/memory/epics.md
 
 ## Contexto y Objetivo
