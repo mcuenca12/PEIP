@@ -7,10 +7,21 @@ import '../widgets/widgets.dart';
 class RegistroPage extends StatefulWidget {
   final List<Ciudad> ciudades;
 
-  // null si quedó bien, si no el mensaje de error
-  final String? Function(String nombre, String email, String password, int idCiudad) onRegistro;
+  // Devuelve null si la cuenta quedó creada, o el mensaje de error. Es
+  // asíncrono porque la Screen registra contra Supabase Auth.
+  final Future<String?> Function(
+    String nombre,
+    String email,
+    String password,
+    int idCiudad,
+  )
+  onRegistro;
 
-  const RegistroPage({super.key, required this.ciudades, required this.onRegistro});
+  const RegistroPage({
+    super.key,
+    required this.ciudades,
+    required this.onRegistro,
+  });
 
   @override
   State<RegistroPage> createState() => _RegistroPageState();
@@ -22,6 +33,7 @@ class _RegistroPageState extends State<RegistroPage> {
   final _pass = TextEditingController();
   late int _idCiudad = widget.ciudades.first.idCiudad;
   String? _error;
+  bool _cargando = false;
 
   @override
   void dispose() {
@@ -31,8 +43,24 @@ class _RegistroPageState extends State<RegistroPage> {
     super.dispose();
   }
 
-  void _submit() =>
-      setState(() => _error = widget.onRegistro(_nombre.text, _email.text, _pass.text, _idCiudad));
+  Future<void> _submit() async {
+    setState(() {
+      _cargando = true;
+      _error = null;
+    });
+    final error = await widget.onRegistro(
+      _nombre.text,
+      _email.text,
+      _pass.text,
+      _idCiudad,
+    );
+    // Si la cuenta quedó creada, la Screen ya navegó al onboarding.
+    if (!mounted) return;
+    setState(() {
+      _cargando = false;
+      _error = error;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +81,10 @@ class _RegistroPageState extends State<RegistroPage> {
               const SizedBox(height: 14),
               PeipFormField(
                 label: 'Correo',
-                child: PeipTextField(controller: _email, keyboardType: TextInputType.emailAddress),
+                child: PeipTextField(
+                  controller: _email,
+                  keyboardType: TextInputType.emailAddress,
+                ),
               ),
               const SizedBox(height: 14),
               PeipFormField(
@@ -73,7 +104,10 @@ class _RegistroPageState extends State<RegistroPage> {
                   ),
                   items: [
                     for (final c in widget.ciudades)
-                      DropdownMenuItem(value: c.idCiudad, child: Text(c.nombre)),
+                      DropdownMenuItem(
+                        value: c.idCiudad,
+                        child: Text(c.nombre),
+                      ),
                   ],
                   onChanged: (v) => setState(() => _idCiudad = v!),
                 ),
@@ -83,7 +117,10 @@ class _RegistroPageState extends State<RegistroPage> {
                 Text(_error!, style: const TextStyle(color: AppColors.danger)),
               ],
               const SizedBox(height: 20),
-              PeipButton(label: 'Registrarme', onPressed: _submit),
+              PeipButton(
+                label: _cargando ? 'Creando cuenta…' : 'Registrarme',
+                onPressed: _cargando ? null : _submit,
+              ),
             ],
           ),
         ),
