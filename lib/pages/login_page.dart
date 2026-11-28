@@ -4,20 +4,28 @@ import '../theme/app_colors.dart';
 import '../widgets/widgets.dart';
 
 class LoginPage extends StatefulWidget {
-  // null si quedó bien, si no el mensaje de error
-  final String? Function(String email, String password) onLogin;
+  // Devuelve null si entró, o el mensaje de error para mostrar debajo de los
+  // campos. Es asíncrono porque la Screen valida contra Supabase Auth.
+  final Future<String?> Function(String email, String password) onLogin;
   final VoidCallback onIrRegistro;
 
-  const LoginPage({super.key, required this.onLogin, required this.onIrRegistro});
+  const LoginPage({
+    super.key,
+    required this.onLogin,
+    required this.onIrRegistro,
+  });
 
   @override
   State<LoginPage> createState() => _LoginPageState();
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final _email = TextEditingController(text: 'ana.torres@icesi.edu.co');
-  final _pass = TextEditingController(text: '123456');
+  // Los campos arrancan vacíos: el formulario no trae credenciales de ninguna
+  // cuenta (RN-09 de SPEC-002).
+  final _email = TextEditingController();
+  final _pass = TextEditingController();
   String? _error;
+  bool _cargando = false;
 
   @override
   void dispose() {
@@ -26,7 +34,33 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  void _submit() => setState(() => _error = widget.onLogin(_email.text, _pass.text));
+  String? _validar() {
+    final correo = _email.text.trim();
+    if (correo.isEmpty || !correo.contains('@')) {
+      return 'Escribe un correo válido.';
+    }
+    if (_pass.text.isEmpty) return 'Escribe tu contraseña.';
+    return null;
+  }
+
+  Future<void> _submit() async {
+    final invalido = _validar();
+    if (invalido != null) {
+      setState(() => _error = invalido);
+      return;
+    }
+    setState(() {
+      _cargando = true;
+      _error = null;
+    });
+    final error = await widget.onLogin(_email.text, _pass.text);
+    // Si entró, la Screen ya navegó y esta Page dejó de existir.
+    if (!mounted) return;
+    setState(() {
+      _cargando = false;
+      _error = error;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,10 +99,16 @@ class _LoginPageState extends State<LoginPage> {
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: 10),
-                  Text(_error!, style: const TextStyle(color: AppColors.danger)),
+                  Text(
+                    _error!,
+                    style: const TextStyle(color: AppColors.danger),
+                  ),
                 ],
                 const SizedBox(height: 20),
-                PeipButton(label: 'Iniciar sesión', onPressed: _submit),
+                PeipButton(
+                  label: _cargando ? 'Entrando…' : 'Iniciar sesión',
+                  onPressed: _cargando ? null : _submit,
+                ),
                 const SizedBox(height: 8),
                 Center(
                   child: PeipButton(
@@ -102,12 +142,20 @@ class _Hero extends StatelessWidget {
         children: [
           const Text(
             'PEIP',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Colors.white),
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
+              color: Colors.white,
+            ),
           ),
           const SizedBox(height: 20),
           const Text(
             'Encuentra el evento\nque resuelve lo que necesitas',
-            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white),
+            style: TextStyle(
+              fontSize: 26,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
@@ -138,7 +186,10 @@ class _Bullet extends StatelessWidget {
           const Icon(Icons.check_circle, color: Colors.white, size: 16),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(texto, style: TextStyle(color: Colors.white.withValues(alpha: 0.92))),
+            child: Text(
+              texto,
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.92)),
+            ),
           ),
         ],
       ),

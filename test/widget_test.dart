@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import 'package:peip/main.dart';
+import 'package:peip/model/mock_data.dart';
+import 'package:peip/routes/app_routes.dart';
 
 /// Recorrido completo, el mismo guion del video de docs/plan.md: entrar,
 /// ver recomendados, buscar por significado, abrir un detalle, guardar,
@@ -13,10 +15,17 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(400, 3000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    // Entrar con el usuario de prueba (ya viene precargado).
+    // El login real va contra Supabase Auth y se prueba aparte en
+    // test/pages/login_page_test.dart. El recorrido arranca en el login y
+    // entra directo con el usuario demo de los datos locales.
     await tester.pumpWidget(const PeipApp());
     expect(find.text('Bienvenido de nuevo'), findsOneWidget);
-    await tester.tap(find.text('Iniciar sesión'));
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .pushReplacementNamed(
+          AppRoutes.main,
+          arguments: MockData.usuarios.first,
+        );
     await tester.pumpAndSettle();
 
     // Ver los recomendados.
@@ -26,7 +35,9 @@ void main() {
     // Buscar "algo sobre liderazgo para mi equipo": el resultado no
     // contiene la palabra "liderazgo" en ningún título.
     await tester.enterText(
-        find.byType(TextField).first, 'algo sobre liderazgo para mi equipo');
+      find.byType(TextField).first,
+      'algo sobre liderazgo para mi equipo',
+    );
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
     expect(find.text('3 resultados'), findsOneWidget);
@@ -60,7 +71,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.widgetWithText(AppBar, 'Confirmar compra'), findsOneWidget);
-    expect(find.text('\$ 280.000'), findsOneWidget); // mismo total en el resumen
+    expect(
+      find.text('\$ 280.000'),
+      findsOneWidget,
+    ); // mismo total en el resumen
     await tester.tap(find.widgetWithText(FilledButton, 'Confirmar compra'));
     await tester.pump(const Duration(milliseconds: 700)); // delay simulado
     await tester.pumpAndSettle();
