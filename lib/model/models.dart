@@ -226,7 +226,6 @@ class Usuario {
   final String idUsuario;
   final String nombre;
   final String email;
-  final String contrasenaHash;
   final bool personalizacionActiva;
   final int idCiudad;
   final Set<int> intereses; // tabla usuario_interes (idCategoria)
@@ -236,7 +235,6 @@ class Usuario {
     required this.idUsuario,
     required this.nombre,
     required this.email,
-    required this.contrasenaHash,
     this.personalizacionActiva = true,
     required this.idCiudad,
     this.intereses = const {},
@@ -244,7 +242,7 @@ class Usuario {
   });
 
   // email y contraseña viven en auth.users, no en la tabla usuario: el correo
-  // llega aparte, de la sesión. Intereses y pesos salen de sus propias tablas.
+  // llega aparte, de la sesión, y la contraseña nunca pasa por la app. Intereses y pesos salen de sus propias tablas.
   factory Usuario.fromMap(
     Map<String, dynamic> m, {
     String email = '',
@@ -254,7 +252,6 @@ class Usuario {
     idUsuario: m['id_usuario'] as String,
     nombre: m['nombre'] as String,
     email: email,
-    contrasenaHash: '',
     personalizacionActiva: m['personalizacion_activa'] as bool,
     idCiudad: m['id_ciudad'] as int,
     intereses: intereses,
@@ -276,7 +273,6 @@ class Usuario {
     idUsuario: idUsuario,
     nombre: nombre ?? this.nombre,
     email: email,
-    contrasenaHash: contrasenaHash,
     personalizacionActiva: personalizacionActiva ?? this.personalizacionActiva,
     idCiudad: idCiudad ?? this.idCiudad,
     intereses: intereses ?? this.intereses,

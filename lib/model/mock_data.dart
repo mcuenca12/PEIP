@@ -9,9 +9,6 @@ String uuidSimulado(int n) => '00000000-0000-4000-8000-${n.toString().padLeft(12
 
 final DateTime kHoy = DateTime(2026, 11, 5);
 
-// hash falso, nada de bcrypt aquí
-String hashSimulado(String password) => 'h\$${password.hashCode}';
-
 class MockData {
   static const ciudades = [
     Ciudad(1, 'Bogotá'),
@@ -67,7 +64,6 @@ class MockData {
       idUsuario: uuidSimulado(1),
       nombre: 'Ana Torres',
       email: 'ana.torres@icesi.edu.co',
-      contrasenaHash: hashSimulado('123456'),
       idCiudad: 3,
       intereses: const {1, 2, 5},
       pesosEtiquetas: const {
