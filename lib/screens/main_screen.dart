@@ -10,7 +10,9 @@ import '../pages/mis_tickets_page.dart';
 import '../routes/app_routes.dart';
 import '../routes/route_args.dart';
 import '../services/auth_service.dart';
+import '../services/perfil_service.dart';
 import '../utils/busqueda.dart';
+import '../widgets/widgets.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -35,13 +37,56 @@ class _MainScreenState extends State<MainScreen> {
   late final List<EventoGuardado> _guardados = List.of(MockData.guardados);
   late final List<BusquedaReciente> _busquedas = List.of(MockData.busquedas);
 
+  bool _perfilPedido = false;
+  bool _errorPerfil = false;
+
+  // Desde el login o el registro el usuario llega como argumento. Al abrir la
+  // app con una sesión guardada no llega nada, y el perfil se carga con el id
+  // de la sesión (guardia de sesión, SPEC-002).
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_usuarioListo) {
-      _usuario = ModalRoute.of(context)!.settings.arguments as Usuario;
+    if (_perfilPedido) return;
+    _perfilPedido = true;
+    final argumento = ModalRoute.of(context)!.settings.arguments;
+    if (argumento is Usuario) {
+      _usuario = argumento;
       _usuarioListo = true;
+    } else {
+      _cargarPerfil();
     }
+  }
+
+  Future<void> _cargarPerfil() async {
+    final auth = AuthService();
+    final idUsuario = auth.idUsuarioActual;
+    if (idUsuario == null) {
+      // Sin sesión no se puede estar aquí: de vuelta al login.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _irAlLogin();
+      });
+      return;
+    }
+    try {
+      final usuario = await PerfilService().cargar(
+        idUsuario,
+        email: auth.emailActual ?? '',
+      );
+      if (!mounted) return;
+      setState(() {
+        _usuario = usuario;
+        _usuarioListo = true;
+        _errorPerfil = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _errorPerfil = true);
+    }
+  }
+
+  void _reintentarPerfil() {
+    setState(() => _errorPerfil = false);
+    _cargarPerfil();
   }
 
   Categoria _categoriaDe(int id) => MockData.categorias.firstWhere((c) => c.idCategoria == id);
@@ -332,11 +377,27 @@ class _MainScreenState extends State<MainScreen> {
       // La sesión local ya se borró; el aviso al servidor puede fallar.
     }
     if (!mounted) return;
-    Navigator.pushNamedAndRemoveUntil(context, AppRoutes.login, (route) => false);
+    _irAlLogin();
   }
+
+  void _irAlLogin() =>
+      Navigator.pushNamedAndRemoveUntil(context, AppRoutes.login, (route) => false);
 
   @override
   Widget build(BuildContext context) {
+    if (!_usuarioListo) {
+      return Scaffold(
+        body: SafeArea(
+          child: _errorPerfil
+              ? ErrorState(
+                  mensaje: 'No pudimos cargar tu perfil. Revisa tu conexión '
+                      'e inténtalo de nuevo.',
+                  onReintentar: _reintentarPerfil,
+                )
+              : const LoadingState(mensaje: 'Cargando tu perfil...'),
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: Text(_titulos[_tab])),
       body: SafeArea(
