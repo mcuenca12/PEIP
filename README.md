@@ -33,13 +33,23 @@ flutter run --dart-define-from-file=env.json
 las llaves presentes y los valores vacíos, para que se sepa qué hace falta sin
 publicar nada.
 
-## Usuario de prueba
+## Cuentas y sesión
 
-- Correo: `ana.torres@icesi.edu.co`
-- Contraseña: `123456`
+El login, el registro y el cierre de sesión van contra Supabase Auth. La
+contraseña vive en `auth.users`; las tablas de PEIP no la guardan.
 
-Viene precargado en el formulario de login. Es un usuario de los datos
-simulados; con la autenticación conectada se reemplaza por una cuenta real.
+- **Crear una cuenta:** desde "¿No tienes cuenta? Regístrate". El trigger
+  `handle_new_user` crea el perfil y el organizador con el nombre y la ciudad
+  del formulario.
+- **Cuenta demo:** Ana Torres (`ana.torres@icesi.edu.co`). Se crea a mano en
+  Authentication → Users y luego se corre el bloque final de
+  `supabase/03_seed.sql`, que le carga intereses y eventos. La contraseña la
+  define quien la crea; no se escribe en el repositorio.
+- **Confirmación de correo:** debe estar desactivada en Authentication →
+  Sign In / Providers → Email. Si está activa, el registro no abre sesión y el
+  onboarding no puede guardar los intereses.
+- **Sesión persistente:** al abrir la app con una sesión guardada se entra
+  directo a la pantalla principal.
 
 ## Cómo está organizado
 

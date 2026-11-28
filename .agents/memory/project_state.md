@@ -16,12 +16,12 @@
 
 - **SDK**: Dart `^3.13.5`
 - **Dependencias**: `cupertino_icons`, `qr_flutter` (generación del código QR
-  del ticket)
+  del ticket), `supabase_flutter`
 - **Análisis**: `flutter_lints` activo
-- **Pendiente de agregar**: `supabase_flutter` y el `Supabase.initialize` del
-  arranque. Las variables de entorno ya están documentadas en el README:
-  `String.fromEnvironment` con `--dart-define-from-file=env.json`, y `env.json`
-  está ignorado por git.
+- **Supabase**: `main.dart` llama a `Supabase.initialize` antes de `runApp`
+  con `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY`, leídas con
+  `String.fromEnvironment` desde `env.json` (`--dart-define-from-file`).
+  `env.json` está ignorado por git; `env.example.json` lleva solo los nombres.
 
 ---
 
@@ -106,8 +106,13 @@ bloque antes de escribir código.
 - Santiago tiene el esquema y las políticas en la rama `dev-santiago`, con la
   vista `v_evento` y las funciones de búsqueda y afinidad. Falta mergear a
   `main` y falta el archivo de datos semilla.
-- Alejandro tiene mergeada la especificación de autenticación; falta el
-  cliente y la sesión.
+- Alejandro cerró el bloque de autenticación (SPEC-002, PLAN-002, TASK-002):
+  cliente de Supabase en `main.dart`, `AuthService` y `PerfilService` en
+  `lib/services/`, login, registro, intereses del onboarding y cierre de
+  sesión contra Supabase, y guardia de sesión (con sesión guardada la app
+  arranca en `/main` y `MainScreen` carga el perfil con el id de la sesión).
+  Registro y onboarding leen ciudades y categorías de `MockData`, con los
+  mismos ids del seed, hasta que exista `CatalogoService`.
 - Mateo tiene los modelos serializados, los estados de carga y error, y las
   pruebas. Los servicios quedan bloqueados hasta que exista el cliente.
 - Jacobo cerró las imágenes de portada: bucket público `portadas` con subida
@@ -129,11 +134,12 @@ bloque antes de escribir código.
 
 - `main_screen.dart` es el archivo más largo del proyecto (412 líneas). Es por
   diseño: concentra el estado de la aplicación y no tiene métodos `_build`.
-- Quedan seis métodos `Widget _...` privados en `preferencias_page`,
-  `pago_page`, `ticket_page`, `explorar_page` (dos) y `peip_badge`. Los dos de
+- Quedan cinco métodos `Widget _...` privados en `pago_page`, `ticket_page`,
+  `explorar_page` (dos) y `peip_badge`. El de `preferencias_page` pasó a
+  `lib/widgets/pregunta_opciones.dart`. Los dos de
   `explorar_page` son listas de eventos y probablemente sean un solo widget.
 - `v_evento` ya expone `precio_minimo` y `afinidad` calculados, pero el modelo
   `Evento` todavía no los lee: los resuelve el cliente en `main_screen` y
   `lib/utils/busqueda.dart`. Salen de ahí cuando entren los servicios.
-- `Usuario` conserva `email` y `contrasenaHash`, que no existen en el esquema
-  porque viven en `auth.users`. Los quita el bloque de autenticación.
+- `Usuario` conserva `email`, que no existe en la tabla `usuario`: se llena
+  con el correo de la sesión. `contrasenaHash` ya se retiró.

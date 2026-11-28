@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'routes/app_routes.dart';
+import 'services/auth_service.dart';
 import 'theme/app_theme.dart';
 
 // Llegan desde env.json con --dart-define-from-file. Los nombres son los de
@@ -31,5 +32,8 @@ class PeipApp extends StatelessWidget {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseKey);
-  runApp(const PeipApp());
+  // initialize ya restauró la sesión guardada: si existe, se entra directo a
+  // la pantalla principal sin pasar por el login (RN-06 de SPEC-002).
+  final haySesion = AuthService().haySesion;
+  runApp(PeipApp(initialRoute: haySesion ? AppRoutes.main : AppRoutes.login));
 }
