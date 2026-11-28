@@ -1,7 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../model/mock_data.dart';
 import '../model/models.dart';
+import '../services/imagen_service.dart';
+import '../theme/app_icons.dart';
 import '../utils/formato.dart';
 import '../widgets/widgets.dart';
 
@@ -66,6 +71,10 @@ class _CrearEventoPageState extends State<CrearEventoPage> {
   int? _idEventoAnterior;
   int? _idSerie;
   int? _anteriorElegido;
+    // imagen elegida en la galería; solo se sube a Storage al guardar
+  Uint8List? _imagen;
+  String _extension = 'jpg';
+  bool _subiendo = false;
 
   bool get _editando => widget.evento != null;
 
@@ -143,7 +152,21 @@ class _CrearEventoPageState extends State<CrearEventoPage> {
 
   void _aviso(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
 
-  void _guardar(String estado) {
+    Future<void> _elegirImagen() async {
+    final archivo = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1200, // se reduce para que la subida sea liviana
+      imageQuality: 80,
+    );
+    if (archivo == null) return;
+    final bytes = await archivo.readAsBytes();
+    setState(() {
+      _imagen = bytes;
+      _extension = archivo.name.split('.').last.toLowerCase();
+    });
+  }
+
+  Future<void> _guardar(String estado) async {
     if (_titulo.text.trim().isEmpty || _lugar.text.trim().isEmpty) {
       _aviso('El título y el lugar son obligatorios.');
       return;
@@ -170,7 +193,22 @@ class _CrearEventoPageState extends State<CrearEventoPage> {
         ),
       );
     }
-    final evento = Evento(
+        // si no se eligió otra imagen se conserva la que había (RN-05)
+    var imagenPath = widget.evento?.imagenPath;
+    if (_imagen != null) {
+      setState(() => _subiendo = true);
+      try {
+        imagenPath = await ImagenService().subirPortada(_imagen!, _extension);
+      } catch (_) {
+        // sin conexión o sin permiso: se avisa y el formulario sigue abierto
+        if (!mounted) return;
+        setState(() => _subiendo = false);
+        _aviso('No se pudo subir la imagen.');
+        return;
+      }
+      if (!mounted) return;
+      setState(() => _subiendo = false);
+    }final evento = Evento(
       idEvento: widget.evento?.idEvento ?? 0,
       titulo: _titulo.text.trim(),
       eslogan: _eslogan.text.trim().isEmpty ? null : _eslogan.text.trim(),
@@ -182,7 +220,7 @@ class _CrearEventoPageState extends State<CrearEventoPage> {
       estado: estado,
       aforo: int.tryParse(_aforo.text.trim()),
       // la pantalla de imagen todavía no existe: se conserva la que ya tenía
-      imagenPath: widget.evento?.imagenPath,
+            imagenPath: imagenPath,
       idCategoria: _idCategoria,
       idOrganizador: widget.evento?.idOrganizador ?? kOrganizadorPropio,
       idCiudad: _idCiudad,
@@ -209,6 +247,32 @@ class _CrearEventoPageState extends State<CrearEventoPage> {
               _idSerie = e.idSerie;
             }),
           ),
+                PeipSectionCard(
+          titulo: 'Imagen de portada',
+          child: Column(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: _imagen != null
+                    ? Image.memory(_imagen!, height: 140, width: double.infinity, fit: BoxFit.cover)
+                    : ImagenEvento(
+                        imagenPath: widget.evento?.imagenPath,
+                        color: colorImagenEvento(widget.evento?.idEvento ?? 0),
+                        width: double.infinity,
+                        height: 140,
+                        child: const Icon(Icons.image, size: 48, color: Colors.white),
+                      ),
+              ),
+              const SizedBox(height: 12),
+              PeipButton(
+                label: 'Elegir imagen',
+                kind: PeipButtonKind.secondary,
+                icon: Icons.photo_library,
+                onPressed: _subiendo ? null : _elegirImagen,
+              ),
+            ],
+          ),
+        ),
         PeipSectionCard(
           titulo: 'Información básica',
           child: Column(
@@ -358,14 +422,16 @@ class _CrearEventoPageState extends State<CrearEventoPage> {
               child: PeipButton(
                 label: 'Guardar borrador',
                 kind: PeipButtonKind.secondary,
-                onPressed: () => _guardar('borrador'),
+                                onPressed: _subiendo ? null : () => _guardar('borrador'),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: PeipButton(
-                label: _editando ? 'Guardar cambios' : 'Publicar',
-                onPressed: () => _guardar('publicado'),
+                              label: _subiendo
+                    ? 'Subiendo imagen...'
+                    : (_editando ? 'Guardar cambios' : 'Publicar'),
+                onPressed: _subiendo ? null : () => _guardar('publicado'),  
               ),
             ),
           ],
