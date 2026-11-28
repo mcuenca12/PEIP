@@ -9,6 +9,7 @@ import '../pages/guardados_page.dart';
 import '../pages/mis_tickets_page.dart';
 import '../routes/app_routes.dart';
 import '../routes/route_args.dart';
+import '../services/auth_service.dart';
 import '../utils/busqueda.dart';
 
 class MainScreen extends StatefulWidget {
@@ -321,8 +322,18 @@ class _MainScreenState extends State<MainScreen> {
     ),
   );
 
-  void _cerrarSesion() =>
-      Navigator.pushNamedAndRemoveUntil(context, AppRoutes.login, (route) => false);
+  // Cierra la sesión en Supabase y vuelve al login limpiando la pila. Si no
+  // hay conexión, signOut ya borró la sesión del dispositivo, así que se
+  // navega igual: el usuario nunca queda atrapado dentro de su cuenta.
+  Future<void> _cerrarSesion() async {
+    try {
+      await AuthService().cerrarSesion();
+    } catch (_) {
+      // La sesión local ya se borró; el aviso al servidor puede fallar.
+    }
+    if (!mounted) return;
+    Navigator.pushNamedAndRemoveUntil(context, AppRoutes.login, (route) => false);
+  }
 
   @override
   Widget build(BuildContext context) {
