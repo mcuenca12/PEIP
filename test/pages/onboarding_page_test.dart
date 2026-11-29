@@ -1,7 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:peip/model/mock_data.dart';
+import 'package:peip/model/models.dart';
 import 'package:peip/pages/onboarding_page.dart';
+
+// Fijas aquí: la prueba es de la Page, no de lo que haya en la base.
+const _categorias = [
+  Categoria(1, 'Liderazgo', 'leadership', '#5454E9'),
+  Categoria(2, 'Datos', 'data', '#2563EB'),
+  Categoria(3, 'Agilidad', 'agile', '#059669'),
+  Categoria(4, 'Innovación', 'innovation', '#D97706'),
+];
 
 Widget _envolver(OnboardingPage page) =>
     MaterialApp(home: Scaffold(body: page));
@@ -21,7 +29,7 @@ void main() {
     await tester.pumpWidget(
       _envolver(
         OnboardingPage(
-          categorias: MockData.categorias,
+          categorias: _categorias,
           onTerminar: (intereses) async {
             recibidos = intereses;
             return null;
@@ -30,13 +38,13 @@ void main() {
       ),
     );
 
-    for (final c in MockData.categorias.take(2)) {
+    for (final c in _categorias.take(2)) {
       await tester.tap(find.text(c.nombre));
     }
     await tester.pump();
     expect(_continuar(tester).onPressed, isNull);
 
-    await tester.tap(find.text(MockData.categorias[2].nombre));
+    await tester.tap(find.text(_categorias[2].nombre));
     await tester.pump();
     expect(_continuar(tester).onPressed, isNotNull);
 
@@ -50,7 +58,7 @@ void main() {
     await tester.pumpWidget(
       _envolver(
         OnboardingPage(
-          categorias: MockData.categorias,
+          categorias: _categorias,
           onTerminar: (intereses) async {
             recibidos = intereses;
             return null;
@@ -67,7 +75,7 @@ void main() {
     await tester.pumpWidget(
       _envolver(
         OnboardingPage(
-          categorias: MockData.categorias,
+          categorias: _categorias,
           onTerminar: (_) async => 'Algo salió mal. Inténtalo de nuevo.',
         ),
       ),

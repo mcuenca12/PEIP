@@ -42,6 +42,8 @@ class _MainScreenState extends State<MainScreen> {
   List<Categoria> _categorias = [];
   List<Ciudad> _ciudades = [];
   List<Etiqueta> _etiquetas = [];
+  List<Organizador> _organizadores = [];
+  List<SerieEvento> _series = [];
 
   // La afinidad la calcula la base (v_evento.afinidad) y viene nula cuando el
   // usuario apagó la personalización. Se guarda por evento para no volver a
@@ -133,6 +135,8 @@ class _MainScreenState extends State<MainScreen> {
         _categorias = catalogo.categorias;
         _ciudades = catalogo.ciudades;
         _etiquetas = catalogo.etiquetas;
+        _organizadores = catalogo.organizadores;
+        _series = catalogo.series;
         _idOrganizador = idOrganizador;
         _eventos = [for (final v in vistas) v.evento];
         _afinidad
@@ -335,6 +339,22 @@ class _MainScreenState extends State<MainScreen> {
       arguments: DetalleArgs(
         evento: evento,
         entradas: _entradasDe(idEvento),
+        categoria: _categoriaDe(evento.idCategoria),
+        ciudadNombre: _ciudadDe(evento.idCiudad).nombre,
+        organizadorNombre: _organizadores
+            .firstWhere((o) => o.idOrganizador == evento.idOrganizador)
+            .nombre,
+        serieNombre: evento.idSerie == null
+            ? null
+            : _series.firstWhere((x) => x.idSerie == evento.idSerie).nombre,
+        edicionAnteriorTitulo: evento.idEventoAnterior == null
+            ? null
+            : _eventos
+                  .firstWhere((x) => x.idEvento == evento.idEventoAnterior)
+                  .titulo,
+        etiquetas: _etiquetas
+            .where((t) => evento.idEtiquetas.contains(t.idEtiqueta))
+            .toList(),
         guardado: _estaGuardado(idEvento),
         esPropio: evento.idOrganizador == _idOrganizador,
         porcentajeAfinidad: _usuario.personalizacionActiva ? _afinidad[idEvento] : null,
@@ -373,6 +393,10 @@ class _MainScreenState extends State<MainScreen> {
       evento: evento,
       entradasActuales: _entradasDe(evento.idEvento),
       edicionesAnteriores: _misEventos,
+      categorias: _categorias,
+      ciudades: _ciudades,
+      etiquetas: _etiquetas,
+      idOrganizador: _idOrganizador!,
       entradasDe: _entradasDe,
       onGuardar: _guardarEvento,
     ),
@@ -461,6 +485,10 @@ class _MainScreenState extends State<MainScreen> {
       evento: null,
       entradasActuales: const [],
       edicionesAnteriores: _misEventos,
+      categorias: _categorias,
+      ciudades: _ciudades,
+      etiquetas: _etiquetas,
+      idOrganizador: _idOrganizador!,
       entradasDe: _entradasDe,
       onGuardar: _guardarEvento,
     ),

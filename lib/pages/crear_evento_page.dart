@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../model/mock_data.dart';
 import '../model/models.dart';
 import '../services/imagen_service.dart';
 import '../theme/app_icons.dart';
@@ -36,6 +35,7 @@ class CrearEventoPage extends StatefulWidget {
   final List<Categoria> categorias;
   final List<Ciudad> ciudades;
   final List<Etiqueta> etiquetas;
+  final int idOrganizador;
   final List<TipoEntrada> Function(int idEvento) entradasDe;
   final void Function(Evento evento, List<TipoEntrada> entradas) onGuardar;
 
@@ -47,6 +47,7 @@ class CrearEventoPage extends StatefulWidget {
     required this.categorias,
     required this.ciudades,
     required this.etiquetas,
+    required this.idOrganizador,
     required this.entradasDe,
     required this.onGuardar,
   });
@@ -222,7 +223,7 @@ class _CrearEventoPageState extends State<CrearEventoPage> {
       // la pantalla de imagen todavía no existe: se conserva la que ya tenía
             imagenPath: imagenPath,
       idCategoria: _idCategoria,
-      idOrganizador: widget.evento?.idOrganizador ?? kOrganizadorPropio,
+      idOrganizador: widget.evento?.idOrganizador ?? widget.idOrganizador,
       idCiudad: _idCiudad,
       idSerie: _idSerie,
       idEventoAnterior: _idEventoAnterior,

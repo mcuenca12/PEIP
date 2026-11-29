@@ -1,17 +1,56 @@
 import 'package:flutter/material.dart';
 
-import '../model/mock_data.dart';
+import '../model/models.dart';
 import '../pages/registro_page.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
+import '../services/catalogo_service.dart';
 import '../services/perfil_service.dart';
 import '../utils/mensajes_auth.dart';
+import '../widgets/widgets.dart';
 
-class RegistroScreen extends StatelessWidget {
+class RegistroScreen extends StatefulWidget {
   const RegistroScreen({super.key});
 
+  @override
+  State<RegistroScreen> createState() => _RegistroScreenState();
+}
+
+class _RegistroScreenState extends State<RegistroScreen> {
+  List<Ciudad> _ciudades = [];
+  bool _cargando = true;
+  bool _error = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _cargarCiudades();
+  }
+
+  // La política de ciudad deja leer sin sesión, que es justo lo que hace falta
+  // aquí: el formulario pide la ciudad antes de que la cuenta exista.
+  Future<void> _cargarCiudades() async {
+    setState(() {
+      _cargando = true;
+      _error = false;
+    });
+    try {
+      final catalogo = await CatalogoService().cargar();
+      if (!mounted) return;
+      setState(() {
+        _ciudades = catalogo.ciudades;
+        _cargando = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _cargando = false;
+        _error = true;
+      });
+    }
+  }
+
   Future<String?> _intentarRegistro(
-    BuildContext context,
     String nombre,
     String email,
     String pass,
@@ -35,7 +74,7 @@ class RegistroScreen extends StatelessWidget {
         auth.idUsuarioActual!,
         email: auth.emailActual ?? '',
       );
-      if (!context.mounted) return null;
+      if (!mounted) return null;
       Navigator.pushReplacementNamed(
         context,
         AppRoutes.onboarding,
@@ -52,13 +91,17 @@ class RegistroScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Crear cuenta')),
       body: SafeArea(
-        child: RegistroPage(
-          // Mismos ids que la tabla ciudad del seed. Se reemplaza por
-          // CatalogoService cuando el Bloque C lo suba.
-          ciudades: MockData.ciudades,
-          onRegistro: (nombre, email, pass, idCiudad) =>
-              _intentarRegistro(context, nombre, email, pass, idCiudad),
-        ),
+        child: _cargando
+            ? const LoadingState()
+            : _error
+            ? ErrorState(
+                mensaje: 'No pudimos cargar las ciudades.',
+                onReintentar: _cargarCiudades,
+              )
+            : RegistroPage(
+                ciudades: _ciudades,
+                onRegistro: _intentarRegistro,
+              ),
       ),
     );
   }

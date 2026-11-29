@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../model/mock_data.dart';
 import '../pages/crear_evento_page.dart';
 import '../routes/route_args.dart';
 
@@ -18,9 +17,10 @@ class CrearEventoScreen extends StatelessWidget {
           evento: args.evento,
           entradasActuales: args.entradasActuales,
           edicionesAnteriores: args.edicionesAnteriores,
-          categorias: MockData.categorias,
-          ciudades: MockData.ciudades,
-          etiquetas: MockData.etiquetas,
+          categorias: args.categorias,
+          ciudades: args.ciudades,
+          etiquetas: args.etiquetas,
+          idOrganizador: args.idOrganizador,
           entradasDe: args.entradasDe,
           onGuardar: args.onGuardar,
         ),

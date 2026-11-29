@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../model/mock_data.dart';
 import '../pages/detalle_evento_page.dart';
 import '../routes/route_args.dart';
 
@@ -31,22 +30,6 @@ class DetalleEventoScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final args = ModalRoute.of(context)!.settings.arguments as DetalleArgs;
     final e = args.evento;
-    final categoria =
-        MockData.categorias.firstWhere((c) => c.idCategoria == e.idCategoria);
-    final ciudad = MockData.ciudades.firstWhere((c) => c.idCiudad == e.idCiudad);
-    final organizador = MockData.organizadores
-        .firstWhere((o) => o.idOrganizador == e.idOrganizador);
-    final serie = e.idSerie == null
-        ? null
-        : MockData.series.firstWhere((s) => s.idSerie == e.idSerie).nombre;
-    final edicionAnterior = e.idEventoAnterior == null
-        ? null
-        : MockData.eventos
-            .firstWhere((x) => x.idEvento == e.idEventoAnterior)
-            .titulo;
-    final etiquetas = MockData.etiquetas
-        .where((t) => e.idEtiquetas.contains(t.idEtiqueta))
-        .toList();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Detalle'), actions: [
@@ -64,13 +47,13 @@ class DetalleEventoScreen extends StatelessWidget {
       body: SafeArea(
         child: DetalleEventoPage(
           evento: e,
-          categoria: categoria,
-          ciudad: ciudad.nombre,
-          organizador: organizador.nombre,
-          serieNombre: serie,
-          edicionAnteriorTitulo: edicionAnterior,
+          categoria: args.categoria,
+          ciudad: args.ciudadNombre,
+          organizador: args.organizadorNombre,
+          serieNombre: args.serieNombre,
+          edicionAnteriorTitulo: args.edicionAnteriorTitulo,
           entradas: args.entradas,
-          etiquetas: etiquetas,
+          etiquetas: args.etiquetas,
           guardado: args.guardado,
           porcentajeAfinidad: args.porcentajeAfinidad,
           onToggleGuardado: args.onToggleGuardado,
