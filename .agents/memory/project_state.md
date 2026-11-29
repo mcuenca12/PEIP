@@ -69,6 +69,13 @@ constructor y reportan con callbacks.
 
 ## 4. Origen de los Datos
 
+El MER de la entrega 1 está versionado en `supabase/MER.pdf` y
+`01_schema.sql` lo implementa. Se apartó de él en cinco puntos: el id de
+usuario pasó a `uuid` por `auth.users`; `email` y `contrasena_hash` salieron
+de la tabla porque viven en Auth; `organizador` ganó `id_usuario`; `evento`
+ganó `imagen_path`; y se agregaron `evento.busqueda` y la tabla `sinonimo`
+como infraestructura de búsqueda. El README las explica una por una.
+
 Toda la información viene de Supabase a través de `lib/services/`. No hay
 datos en memoria: `mock_data.dart` y `utils/busqueda.dart` se eliminaron.
 

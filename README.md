@@ -65,7 +65,8 @@ lib/
   pages/        el contenido de cada pantalla, sin Scaffold
   widgets/      componentes reutilizables de la galería
   utils/        formateo de fecha y precio, y mensajes de error de Auth
-supabase/       esquema, políticas, datos semilla y Storage, en SQL
+supabase/       esquema, políticas, datos semilla y Storage, en SQL,
+                más el MER del que salen (MER.pdf)
 .agents/        especificaciones, planes y tareas por bloque de trabajo
 test/           pruebas de serialización, de pantallas y de widgets
 ```
@@ -81,6 +82,31 @@ resuelve Flutter: la barra superior es el `AppBar` de cada Screen, y la
 inferior es el `NavigationBar` de `MainScreen`. En cambio `SectionHeader`,
 `EmptyState`, `InfoRow`, `ReservaCard`, `PeipSearchBar`, `LoadingState` y
 `ErrorState` hicieron falta en el código y no estaban en la galería.
+
+## El modelo de datos
+
+`supabase/MER.pdf` es el modelo entidad-relación diseñado en la entrega 1, y
+`01_schema.sql` lo implementa. Cada entidad del MER tiene su tabla, y cada
+tabla su clase en `lib/model/models.dart` con los mismos campos en camelCase.
+
+Cinco diferencias entre el MER y el esquema real, todas por decisiones que
+aparecieron al implementar:
+
+- `usuario.id_usuario` pasó de entero a `uuid`, porque referencia
+  `auth.users (id)`: la identidad la crea Supabase Auth.
+- `usuario.email` y `usuario.contrasena_hash` **no existen** en la tabla.
+  Viven en `auth.users`, que administra Supabase, y la aplicación nunca
+  guarda contraseñas.
+- `organizador` ganó `id_usuario`, para ligar un organizador a la cuenta que
+  lo creó. Queda nulo en los organizadores institucionales del seed.
+- `evento` ganó `imagen_path`, que no estaba en el MER porque entonces no
+  había almacenamiento de archivos.
+- Se agregaron la columna `evento.busqueda` de tipo `tsvector` y la tabla
+  `sinonimo`. Son infraestructura de búsqueda, no entidades del dominio.
+
+El MER se modeló con tipos de Oracle, así que los `NUMBER` y `VARCHAR2` se
+corresponden con `integer` y `varchar`, y los `CHAR(1)` de bandera con
+`boolean`.
 
 ## Sobre la búsqueda y la afinidad
 
