@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../model/mock_data.dart';
 import '../model/models.dart';
 import '../model/vistas.dart';
 import '../pages/ajustes_page.dart';
@@ -10,8 +9,12 @@ import '../pages/mis_tickets_page.dart';
 import '../routes/app_routes.dart';
 import '../routes/route_args.dart';
 import '../services/auth_service.dart';
+import '../services/busqueda_service.dart';
+import '../services/catalogo_service.dart';
+import '../services/evento_service.dart';
+import '../services/guardado_service.dart';
 import '../services/perfil_service.dart';
-import '../utils/busqueda.dart';
+import '../services/reserva_service.dart';
 import '../widgets/widgets.dart';
 
 class MainScreen extends StatefulWidget {
@@ -31,14 +34,32 @@ class _MainScreenState extends State<MainScreen> {
   int? _idRecienCreado;
 
   late Usuario _usuario;
-  late final List<Evento> _eventos = List.of(MockData.eventos);
-  late final List<TipoEntrada> _tiposEntrada = List.of(MockData.tiposEntrada);
-  late final List<Reserva> _reservas = List.of(MockData.reservas);
-  late final List<EventoGuardado> _guardados = List.of(MockData.guardados);
-  late final List<BusquedaReciente> _busquedas = List.of(MockData.busquedas);
+  List<Evento> _eventos = [];
+  List<TipoEntrada> _tiposEntrada = [];
+  List<Reserva> _reservas = [];
+  List<EventoGuardado> _guardados = [];
+  List<BusquedaReciente> _busquedas = [];
+  List<Categoria> _categorias = [];
+  List<Ciudad> _ciudades = [];
+  List<Etiqueta> _etiquetas = [];
+
+  // La afinidad la calcula la base (v_evento.afinidad) y viene nula cuando el
+  // usuario apagó la personalización. Se guarda por evento para no volver a
+  // consultarla en cada construcción.
+  final Map<int, int> _afinidad = {};
+
+  // El organizador de la cuenta: lo crea el trigger al registrarse y es el
+  // que decide qué eventos puede editar el usuario.
+  int? _idOrganizador;
+
+  // Resultado de la última búsqueda. Null significa que no hay consulta y se
+  // muestran los recomendados.
+  List<Evento>? _resultados;
 
   bool _perfilPedido = false;
   bool _errorPerfil = false;
+  bool _cargando = true;
+  bool _error = false;
 
   // Desde el login o el registro el usuario llega como argumento. Al abrir la
   // app con una sesión guardada no llega nada, y el perfil se carga con el id
@@ -52,6 +73,7 @@ class _MainScreenState extends State<MainScreen> {
     if (argumento is Usuario) {
       _usuario = argumento;
       _usuarioListo = true;
+      _cargarTodo();
     } else {
       _cargarPerfil();
     }
@@ -78,9 +100,60 @@ class _MainScreenState extends State<MainScreen> {
         _usuarioListo = true;
         _errorPerfil = false;
       });
+      await _cargarTodo();
     } catch (_) {
       if (!mounted) return;
       setState(() => _errorPerfil = true);
+    }
+  }
+
+  // Una sola carga para todo lo que la pantalla necesita. Si cualquiera de
+  // las consultas falla se muestra el estado de error completo: media
+  // pantalla con datos y media vacía sería peor que no mostrar nada.
+  Future<void> _cargarTodo() async {
+    setState(() {
+      _cargando = true;
+      _error = false;
+      // Una recarga vuelve a los recomendados: los resultados anteriores
+      // pueden referirse a eventos que ya no existen.
+      _consulta = '';
+      _resultados = null;
+    });
+    try {
+      final eventos = EventoService();
+      final catalogo = await CatalogoService().cargar();
+      final vistas = await eventos.listar();
+      final entradas = await eventos.entradas();
+      final idOrganizador = await eventos.miOrganizador();
+      final guardados = await GuardadoService().listar();
+      final reservas = await ReservaService().listar();
+      final busquedas = await BusquedaService().listar();
+      if (!mounted) return;
+      setState(() {
+        _categorias = catalogo.categorias;
+        _ciudades = catalogo.ciudades;
+        _etiquetas = catalogo.etiquetas;
+        _idOrganizador = idOrganizador;
+        _eventos = [for (final v in vistas) v.evento];
+        _afinidad
+          ..clear()
+          ..addEntries(
+            vistas
+                .where((v) => v.afinidad != null)
+                .map((v) => MapEntry(v.evento.idEvento, v.afinidad!)),
+          );
+        _tiposEntrada = entradas;
+        _guardados = guardados;
+        _reservas = reservas;
+        _busquedas = busquedas;
+        _cargando = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _cargando = false;
+        _error = true;
+      });
     }
   }
 
@@ -89,9 +162,9 @@ class _MainScreenState extends State<MainScreen> {
     _cargarPerfil();
   }
 
-  Categoria _categoriaDe(int id) => MockData.categorias.firstWhere((c) => c.idCategoria == id);
+  Categoria _categoriaDe(int id) => _categorias.firstWhere((c) => c.idCategoria == id);
 
-  Ciudad _ciudadDe(int id) => MockData.ciudades.firstWhere((c) => c.idCiudad == id);
+  Ciudad _ciudadDe(int id) => _ciudades.firstWhere((c) => c.idCiudad == id);
 
   // reduce falla con lista vacia, y un evento puede llegar sin entradas
   int _precioMinimoDe(int idEvento) {
@@ -105,46 +178,60 @@ class _MainScreenState extends State<MainScreen> {
       ? _vigentes
       : _vigentes.where((e) => e.idCategoria == _categoriaFiltro).toList();
 
-  // el recien creado se pone de primero, si no la afinidad lo manda al final
+  // recomendar_eventos ya devuelve la lista ordenada por afinidad y fecha, así
+  // que aquí solo se sube el recién creado, que de otro modo cae al final.
   List<Evento> get _recomendados {
-    final lista = ordenarRecomendados(_usuario, _porCategoria);
+    final lista = List<Evento>.of(_porCategoria);
     final idx = lista.indexWhere((e) => e.idEvento == _idRecienCreado);
     if (idx <= 0) return lista;
     return [lista.removeAt(idx), ...lista];
   }
 
+  // Sin consulta se muestran los recomendados. Con consulta, lo que devolvió
+  // buscar_eventos; si no devolvió nada, los tres eventos más cercanos, y la
+  // nota de la pantalla avisa que la coincidencia no es exacta.
   ({List<Evento> eventos, bool coincidenciaExacta}) get _resultadoBusqueda {
-    if (_consulta.isEmpty) {
+    final encontrados = _resultados;
+    if (encontrados == null) {
       return (eventos: _recomendados, coincidenciaExacta: true);
     }
-    final encontrados = buscarPorSignificado(
-      _consulta,
-      _recomendados,
-      _categoriaDe,
-      MockData.etiquetas,
-    );
     if (encontrados.isNotEmpty) {
       return (eventos: encontrados, coincidenciaExacta: true);
     }
-    final cercanos = ordenarRecomendados(_usuario, _recomendados).take(3);
-    return (eventos: cercanos.toList(), coincidenciaExacta: false);
+    return (eventos: _recomendados.take(3).toList(), coincidenciaExacta: false);
   }
 
   List<BusquedaReciente> get _busquedasDelUsuario =>
       (_busquedas.where((b) => b.idUsuario == _usuario.idUsuario).toList()
         ..sort((a, b) => b.fecha.compareTo(a.fecha)));
 
-  void _buscar(String texto) {
+  Future<void> _buscar(String texto) async {
     final t = texto.trim();
-    setState(() {
-      _consulta = t;
-      if (t.isEmpty) return;
-      final uid = _usuario.idUsuario;
-      _busquedas.removeWhere((b) => b.idUsuario == uid && b.texto.toLowerCase() == t.toLowerCase());
-      final siguiente = _busquedas.fold(0, (m, b) => b.idBusqueda > m ? b.idBusqueda : m) + 1;
-      _busquedas.add(BusquedaReciente(siguiente, t, DateTime.now(), uid));
-    });
+    if (t.isEmpty) {
+      setState(() {
+        _consulta = '';
+        _resultados = null;
+      });
+      return;
+    }
+    setState(() => _consulta = t);
+    try {
+      final vistas = await EventoService().buscar(t);
+      await BusquedaService().registrar(t);
+      final busquedas = await BusquedaService().listar();
+      if (!mounted) return;
+      setState(() {
+        _resultados = [for (final v in vistas) v.evento];
+        _busquedas = busquedas;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      _avisar('No pudimos buscar. Revisa tu conexión.');
+    }
   }
+
+  void _avisar(String mensaje) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensaje)));
 
   void _borrarBusqueda(int id) => setState(() => _busquedas.removeWhere((b) => b.idBusqueda == id));
 
@@ -198,10 +285,8 @@ class _MainScreenState extends State<MainScreen> {
         evento: evento,
         entradas: _entradasDe(idEvento),
         guardado: _estaGuardado(idEvento),
-        esPropio: evento.idOrganizador == kOrganizadorPropio,
-        porcentajeAfinidad: _usuario.personalizacionActiva
-            ? calcularAfinidad(_usuario, evento)
-            : null,
+        esPropio: evento.idOrganizador == _idOrganizador,
+        porcentajeAfinidad: _usuario.personalizacionActiva ? _afinidad[idEvento] : null,
         onToggleGuardado: () => _toggleGuardado(idEvento),
         onReservar: (idEntrada, cantidad) => _irAPagar(evento.titulo, idEntrada, cantidad),
         onEditar: () => _editarEvento(evento),
@@ -228,7 +313,7 @@ class _MainScreenState extends State<MainScreen> {
       _tiposEntrada.where((t) => t.idEvento == idEvento).toList();
 
   List<Evento> get _misEventos =>
-      _eventos.where((e) => e.idOrganizador == kOrganizadorPropio).toList();
+      _eventos.where((e) => e.idOrganizador == _idOrganizador).toList();
 
   void _editarEvento(Evento evento) => Navigator.pushNamed(
     context,
@@ -398,6 +483,16 @@ class _MainScreenState extends State<MainScreen> {
         ),
       );
     }
+    if (_cargando || _error) {
+      return Scaffold(
+        appBar: AppBar(title: Text(_titulos[_tab])),
+        body: SafeArea(
+          child: _error
+              ? ErrorState(onReintentar: _cargarTodo)
+              : const LoadingState(mensaje: 'Cargando eventos...'),
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: Text(_titulos[_tab])),
       body: SafeArea(
@@ -408,7 +503,7 @@ class _MainScreenState extends State<MainScreen> {
               resultado: _resultadoBusqueda,
               consulta: _consulta,
               recientes: _busquedasDelUsuario,
-              categorias: MockData.categorias,
+              categorias: _categorias,
               categoriaFiltro: _categoriaFiltro,
               categoriaDe: _categoriaDe,
               ciudadDe: _ciudadDe,
@@ -418,7 +513,7 @@ class _MainScreenState extends State<MainScreen> {
               onBorrarReciente: _borrarBusqueda,
               onToggleCategoria: _toggleCategoriaFiltro,
               onToggleGuardado: _toggleGuardado,
-              afinidadDe: (e) => calcularAfinidad(_usuario, e),
+              afinidadDe: (e) => _afinidad[e.idEvento] ?? 0,
               precioMinimoDe: _precioMinimoDe,
               onAbrirEvento: _abrirEvento,
             ),
@@ -438,8 +533,8 @@ class _MainScreenState extends State<MainScreen> {
             AjustesPage(
               usuario: _usuario,
               ciudad: _ciudadDe(_usuario.idCiudad),
-              categorias: MockData.categorias,
-              etiquetas: MockData.etiquetas,
+              categorias: _categorias,
+              etiquetas: _etiquetas,
               onTogglePersonalizacion: _togglePersonalizacion,
               onActualizarIntereses: _actualizarIntereses,
               onCerrarSesion: _cerrarSesion,
