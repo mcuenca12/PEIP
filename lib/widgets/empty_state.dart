@@ -19,19 +19,27 @@ class EmptyState extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 56, color: AppColors.border),
-          const SizedBox(height: 12),
-          Text(titulo,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 56, color: AppColors.border),
+            const SizedBox(height: 12),
+            Text(
+              titulo,
               style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 17,
-                  color: AppColors.textPrimary)),
-          const SizedBox(height: 4),
-          Text(mensaje,
+                fontWeight: FontWeight.w700,
+                fontSize: 17,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              mensaje,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textSecondary)),
-        ]),
+              style: const TextStyle(color: AppColors.textSecondary),
+            ),
+          ],
+        ),
       ),
     );
   }

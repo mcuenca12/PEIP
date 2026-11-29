@@ -285,7 +285,12 @@ class BusquedaReciente {
   final String texto;
   final DateTime fecha;
   final String idUsuario;
-  const BusquedaReciente(this.idBusqueda, this.texto, this.fecha, this.idUsuario);
+  const BusquedaReciente(
+    this.idBusqueda,
+    this.texto,
+    this.fecha,
+    this.idUsuario,
+  );
 
   factory BusquedaReciente.fromMap(Map<String, dynamic> m) => BusquedaReciente(
     m['id_busqueda'] as int,
@@ -309,5 +314,8 @@ class EventoGuardado {
     _fecha(m['fecha_guardado']),
   );
 
-  Map<String, dynamic> toMap() => {'id_usuario': idUsuario, 'id_evento': idEvento};
+  Map<String, dynamic> toMap() => {
+    'id_usuario': idUsuario,
+    'id_evento': idEvento,
+  };
 }

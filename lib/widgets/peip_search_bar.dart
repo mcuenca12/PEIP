@@ -27,7 +27,10 @@ class PeipSearchBar extends StatelessWidget {
       decoration: InputDecoration(
         hintText: 'Busca por lo que quieres aprender o resolver…',
         prefixIcon: const Icon(Icons.search),
-        suffixIcon: IconButton(icon: const Icon(Icons.close), onPressed: onClear),
+        suffixIcon: IconButton(
+          icon: const Icon(Icons.close),
+          onPressed: onClear,
+        ),
         filled: true,
         fillColor: AppColors.surface,
         border: border,

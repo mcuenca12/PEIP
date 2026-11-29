@@ -20,7 +20,8 @@ class SelectorEdicionAnterior extends StatelessWidget {
   Widget build(BuildContext context) {
     return PeipSectionCard(
       titulo: 'Partir de una edición anterior',
-      subtitulo: 'Copia datos, etiquetas y entradas; la fecha pasa al mes siguiente.',
+      subtitulo:
+          'Copia datos, etiquetas y entradas; la fecha pasa al mes siguiente.',
       child: DropdownButtonFormField<int>(
         initialValue: idSeleccionado,
         isExpanded: true,
@@ -29,10 +30,15 @@ class SelectorEdicionAnterior extends StatelessWidget {
           for (final e in ediciones)
             DropdownMenuItem(
               value: e.idEvento,
-              child: Text(e.titulo, overflow: TextOverflow.ellipsis, maxLines: 1),
+              child: Text(
+                e.titulo,
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
+              ),
             ),
         ],
-        onChanged: (id) => onSeleccionar(ediciones.firstWhere((e) => e.idEvento == id)),
+        onChanged: (id) =>
+            onSeleccionar(ediciones.firstWhere((e) => e.idEvento == id)),
       ),
     );
   }

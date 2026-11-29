@@ -8,7 +8,13 @@ class PeipChip extends StatelessWidget {
   final VoidCallback? onTap;
   final IconData? icon;
 
-  const PeipChip({super.key, required this.label, this.selected = false, this.onTap, this.icon});
+  const PeipChip({
+    super.key,
+    required this.label,
+    this.selected = false,
+    this.onTap,
+    this.icon,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +30,11 @@ class PeipChip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 16, color: selected ? Colors.white : AppColors.brand600),
+                Icon(
+                  icon,
+                  size: 16,
+                  color: selected ? Colors.white : AppColors.brand600,
+                ),
                 const SizedBox(width: 6),
               ],
               Text(

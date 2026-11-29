@@ -9,7 +9,10 @@ class BusquedaService {
   static const _tabla = 'busqueda_reciente';
 
   Future<List<BusquedaReciente>> listar() async {
-    final filas = await _db.from(_tabla).select().order('fecha', ascending: false);
+    final filas = await _db
+        .from(_tabla)
+        .select()
+        .order('fecha', ascending: false);
     return [for (final f in filas) BusquedaReciente.fromMap(f)];
   }
 
@@ -18,7 +21,11 @@ class BusquedaService {
   // insertar para que la fecha suba y quede de primera en la lista.
   Future<void> registrar(String texto) async {
     final idUsuario = _db.auth.currentUser!.id;
-    await _db.from(_tabla).delete().eq('id_usuario', idUsuario).ilike('texto', texto);
+    await _db
+        .from(_tabla)
+        .delete()
+        .eq('id_usuario', idUsuario)
+        .ilike('texto', texto);
     await _db.from(_tabla).insert({'texto': texto, 'id_usuario': idUsuario});
   }
 

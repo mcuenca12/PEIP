@@ -44,10 +44,15 @@ void main() {
   // onPressed en null es la forma de deshabilitarlo, no hay un flag aparte.
   testWidgets('con onPressed en null queda deshabilitado', (tester) async {
     await tester.pumpWidget(_conBoton());
-    expect(tester.widget<FilledButton>(find.byType(FilledButton)).enabled, false);
+    expect(
+      tester.widget<FilledButton>(find.byType(FilledButton)).enabled,
+      false,
+    );
   });
 
-  testWidgets('cada variante usa el botón de Material que le corresponde', (tester) async {
+  testWidgets('cada variante usa el botón de Material que le corresponde', (
+    tester,
+  ) async {
     for (final (kind, tipo) in [
       (PeipButtonKind.primary, FilledButton),
       (PeipButtonKind.danger, FilledButton),
@@ -64,6 +69,9 @@ void main() {
     final suelto = tester.getSize(find.byType(FilledButton)).width;
 
     await tester.pumpWidget(_conBoton(onPressed: () {}));
-    expect(tester.getSize(find.byType(FilledButton)).width, greaterThan(suelto));
+    expect(
+      tester.getSize(find.byType(FilledButton)).width,
+      greaterThan(suelto),
+    );
   });
 }

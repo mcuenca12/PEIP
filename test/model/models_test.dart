@@ -74,7 +74,10 @@ void main() {
     });
 
     test('fecha_uso con valor se parsea', () {
-      final r = Reserva.fromMap({...fila, 'fecha_uso': '2026-12-04T14:30:00.000Z'});
+      final r = Reserva.fromMap({
+        ...fila,
+        'fecha_uso': '2026-12-04T14:30:00.000Z',
+      });
       expect(r.fechaUso, DateTime.parse('2026-12-04T14:30:00.000Z'));
     });
 
@@ -114,7 +117,11 @@ void main() {
 
     test('toMap solo manda lo que de verdad está en la tabla usuario', () {
       final m = Usuario.fromMap(fila, email: 'ana@icesi.edu.co').toMap();
-      expect(m, {'nombre': 'Ana Torres', 'personalizacion_activa': true, 'id_ciudad': 3});
+      expect(m, {
+        'nombre': 'Ana Torres',
+        'personalizacion_activa': true,
+        'id_ciudad': 3,
+      });
     });
   });
 

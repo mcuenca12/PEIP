@@ -22,14 +22,14 @@ class AppRoutes {
   static const String ticket = '/ticket';
 
   static Map<String, WidgetBuilder> get routes => {
-        login: (context) => const LoginScreen(),
-        registro: (context) => const RegistroScreen(),
-        onboarding: (context) => const OnboardingScreen(),
-        preferencias: (context) => const PreferenciasScreen(),
-        main: (context) => const MainScreen(),
-        detalle: (context) => const DetalleEventoScreen(),
-        crearEvento: (context) => const CrearEventoScreen(),
-        pago: (context) => const PagoScreen(),
-        ticket: (context) => const TicketScreen(),
-      };
+    login: (context) => const LoginScreen(),
+    registro: (context) => const RegistroScreen(),
+    onboarding: (context) => const OnboardingScreen(),
+    preferencias: (context) => const PreferenciasScreen(),
+    main: (context) => const MainScreen(),
+    detalle: (context) => const DetalleEventoScreen(),
+    crearEvento: (context) => const CrearEventoScreen(),
+    pago: (context) => const PagoScreen(),
+    ticket: (context) => const TicketScreen(),
+  };
 }

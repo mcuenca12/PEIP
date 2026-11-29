@@ -11,7 +11,8 @@ class CrearEventoScreen extends StatelessWidget {
     final args = ModalRoute.of(context)!.settings.arguments as CrearEventoArgs;
     return Scaffold(
       appBar: AppBar(
-          title: Text(args.evento == null ? 'Crear evento' : 'Editar evento')),
+        title: Text(args.evento == null ? 'Crear evento' : 'Editar evento'),
+      ),
       body: SafeArea(
         child: CrearEventoPage(
           evento: args.evento,

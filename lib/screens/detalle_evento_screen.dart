@@ -7,7 +7,9 @@ class DetalleEventoScreen extends StatelessWidget {
   const DetalleEventoScreen({super.key});
 
   Future<void> _confirmarEliminar(
-      BuildContext context, VoidCallback onEliminar) async {
+    BuildContext context,
+    VoidCallback onEliminar,
+  ) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
@@ -15,11 +17,13 @@ class DetalleEventoScreen extends StatelessWidget {
         content: const Text('Se eliminarán también sus entradas y reservas.'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(c, false),
-              child: const Text('Cancelar')),
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Cancelar'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(c, true),
-              child: const Text('Eliminar')),
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Eliminar'),
+          ),
         ],
       ),
     );
@@ -32,18 +36,23 @@ class DetalleEventoScreen extends StatelessWidget {
     final e = args.evento;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Detalle'), actions: [
-        if (args.esPropio) ...[
-          IconButton(
+      appBar: AppBar(
+        title: const Text('Detalle'),
+        actions: [
+          if (args.esPropio) ...[
+            IconButton(
               tooltip: 'Editar',
               icon: const Icon(Icons.edit_outlined),
-              onPressed: args.onEditar),
-          IconButton(
+              onPressed: args.onEditar,
+            ),
+            IconButton(
               tooltip: 'Eliminar',
               icon: const Icon(Icons.delete_outline),
-              onPressed: () => _confirmarEliminar(context, args.onEliminar)),
+              onPressed: () => _confirmarEliminar(context, args.onEliminar),
+            ),
+          ],
         ],
-      ]),
+      ),
       body: SafeArea(
         child: DetalleEventoPage(
           evento: e,

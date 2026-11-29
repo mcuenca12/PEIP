@@ -16,7 +16,10 @@ class InfoRow extends StatelessWidget {
           Icon(icon, size: 20, color: AppColors.brand600),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(texto, style: const TextStyle(color: AppColors.textPrimary)),
+            child: Text(
+              texto,
+              style: const TextStyle(color: AppColors.textPrimary),
+            ),
           ),
         ],
       ),

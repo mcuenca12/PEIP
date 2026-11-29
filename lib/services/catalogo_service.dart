@@ -14,7 +14,10 @@ class CatalogoService {
     final categorias = await _db.from('categoria').select().order('nombre');
     final ciudades = await _db.from('ciudad').select().order('nombre');
     final etiquetas = await _db.from('etiqueta').select().order('nombre');
-    final organizadores = await _db.from('organizador').select().order('nombre');
+    final organizadores = await _db
+        .from('organizador')
+        .select()
+        .order('nombre');
     final series = await _db.from('serie_evento').select().order('nombre');
 
     return (

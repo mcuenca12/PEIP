@@ -30,7 +30,7 @@ class ResultRow extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Row(
+        child: Row(
           children: [
             ImagenEvento(
               imagenPath: evento.imagenPath,
@@ -38,7 +38,11 @@ class ResultRow extends StatelessWidget {
               width: 44,
               height: 44,
               borderRadius: BorderRadius.circular(10),
-              child: Icon(iconoDe(categoria.icono), color: Colors.white, size: 22),
+              child: Icon(
+                iconoDe(categoria.icono),
+                color: Colors.white,
+                size: 22,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -59,7 +63,10 @@ class ResultRow extends StatelessWidget {
                     '${categoria.nombre} · ${fechaCorta(evento.fechaInicio)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ],
               ),
@@ -68,10 +75,16 @@ class ResultRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 if (porcentajeAfinidad != null)
-                  PeipBadge(tipo: PeipBadgeType.match, texto: '$porcentajeAfinidad%'),
+                  PeipBadge(
+                    tipo: PeipBadgeType.match,
+                    texto: '$porcentajeAfinidad%',
+                  ),
                 const SizedBox(height: 4),
                 precioMinimo == 0
-                    ? const PeipBadge(tipo: PeipBadgeType.gratis, texto: 'Gratis')
+                    ? const PeipBadge(
+                        tipo: PeipBadgeType.gratis,
+                        texto: 'Gratis',
+                      )
                     : Text(
                         precioTexto(precioMinimo),
                         style: const TextStyle(

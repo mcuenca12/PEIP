@@ -9,7 +9,12 @@ class PeipSectionCard extends StatelessWidget {
   final String? subtitulo;
   final Widget child;
 
-  const PeipSectionCard({super.key, required this.titulo, required this.child, this.subtitulo});
+  const PeipSectionCard({
+    super.key,
+    required this.titulo,
+    required this.child,
+    this.subtitulo,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +40,13 @@ class PeipSectionCard extends StatelessWidget {
           ),
           if (subtitulo != null) ...[
             const SizedBox(height: 2),
-            Text(subtitulo!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            Text(
+              subtitulo!,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+            ),
           ],
           const SizedBox(height: 12),
           child,

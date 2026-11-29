@@ -26,19 +26,21 @@ class MisTicketsPage extends StatelessWidget {
     }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: ListView(children: [
-        const SectionHeader(titulo: 'Mis tickets'),
-        for (final t in tickets)
-          ReservaCard(
-            titulo: t.evento.titulo,
-            entrada: t.entrada.nombre,
-            cantidad: t.reserva.cantidad,
-            fecha: t.evento.fechaInicio,
-            usada: t.reserva.fechaUso != null,
-            onTap: () => onAbrirTicket(t.reserva.idReserva),
-            onCancelar: () => onCancelar(t.reserva.idReserva),
-          ),
-      ]),
+      child: ListView(
+        children: [
+          const SectionHeader(titulo: 'Mis tickets'),
+          for (final t in tickets)
+            ReservaCard(
+              titulo: t.evento.titulo,
+              entrada: t.entrada.nombre,
+              cantidad: t.reserva.cantidad,
+              fecha: t.evento.fechaInicio,
+              usada: t.reserva.fechaUso != null,
+              onTap: () => onAbrirTicket(t.reserva.idReserva),
+              onCancelar: () => onCancelar(t.reserva.idReserva),
+            ),
+        ],
+      ),
     );
   }
 }

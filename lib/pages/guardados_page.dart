@@ -32,19 +32,21 @@ class GuardadosPage extends StatelessWidget {
     }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: ListView(children: [
-        const SectionHeader(titulo: 'Guardados'),
-        for (final e in eventos)
-          EventCard(
-            evento: e,
-            categoria: categoriaDe(e.idCategoria),
-            ciudad: ciudadDe(e.idCiudad).nombre,
-            guardado: true,
-            precioMinimo: precioMinimoDe(e.idEvento),
-            onTap: () => onAbrirEvento(e.idEvento),
-            onToggleGuardado: () => onToggleGuardado(e.idEvento),
-          ),
-      ]),
+      child: ListView(
+        children: [
+          const SectionHeader(titulo: 'Guardados'),
+          for (final e in eventos)
+            EventCard(
+              evento: e,
+              categoria: categoriaDe(e.idCategoria),
+              ciudad: ciudadDe(e.idCiudad).nombre,
+              guardado: true,
+              precioMinimo: precioMinimoDe(e.idEvento),
+              onTap: () => onAbrirEvento(e.idEvento),
+              onToggleGuardado: () => onToggleGuardado(e.idEvento),
+            ),
+        ],
+      ),
     );
   }
 }

@@ -9,7 +9,10 @@ class ReservaService {
   static const _tabla = 'reserva';
 
   Future<List<Reserva>> listar() async {
-    final filas = await _db.from(_tabla).select().order('fecha_reserva', ascending: false);
+    final filas = await _db
+        .from(_tabla)
+        .select()
+        .order('fecha_reserva', ascending: false);
     return [for (final f in filas) Reserva.fromMap(f)];
   }
 

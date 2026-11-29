@@ -24,19 +24,32 @@ class PeipBadge extends StatelessWidget {
           ),
         );
       case PeipBadgeType.match:
-        return _pastilla(fondo: AppColors.textPrimary, colorTexto: Colors.white);
+        return _pastilla(
+          fondo: AppColors.textPrimary,
+          colorTexto: Colors.white,
+        );
       case PeipBadgeType.categoria:
-        return _pastilla(fondo: AppColors.brand50, colorTexto: AppColors.textPrimary);
+        return _pastilla(
+          fondo: AppColors.brand50,
+          colorTexto: AppColors.textPrimary,
+        );
     }
   }
 
   Widget _pastilla({required Color fondo, required Color colorTexto}) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: fondo, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(
+        color: fondo,
+        borderRadius: BorderRadius.circular(20),
+      ),
       child: Text(
         texto,
-        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: colorTexto),
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: colorTexto,
+        ),
       ),
     );
   }

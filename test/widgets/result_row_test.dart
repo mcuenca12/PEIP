@@ -17,7 +17,11 @@ final _evento = Evento(
 
 const _categoria = Categoria(2, 'Liderazgo', 'leadership', '#7C3AED');
 
-Widget _conFila({int precioMinimo = 90000, int? afinidad, VoidCallback? onTap}) => MaterialApp(
+Widget _conFila({
+  int precioMinimo = 90000,
+  int? afinidad,
+  VoidCallback? onTap,
+}) => MaterialApp(
   home: Scaffold(
     body: ResultRow(
       evento: _evento,

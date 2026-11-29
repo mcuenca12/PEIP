@@ -46,7 +46,9 @@ void main() {
     expect(find.text('Liderazgo'), findsOneWidget);
   });
 
-  testWidgets('con precio en cero muestra Gratis en lugar del valor', (tester) async {
+  testWidgets('con precio en cero muestra Gratis en lugar del valor', (
+    tester,
+  ) async {
     await tester.pumpWidget(_conTarjeta(precioMinimo: 0));
     expect(find.text('Gratis'), findsOneWidget);
     expect(find.textContaining('\$'), findsNothing);
@@ -58,7 +60,9 @@ void main() {
     expect(find.text('Gratis'), findsNothing);
   });
 
-  testWidgets('el porcentaje de afinidad solo aparece si se lo pasan', (tester) async {
+  testWidgets('el porcentaje de afinidad solo aparece si se lo pasan', (
+    tester,
+  ) async {
     await tester.pumpWidget(_conTarjeta());
     expect(find.textContaining('%'), findsNothing);
 

@@ -14,8 +14,10 @@ class PreferenciasScreen extends StatelessWidget {
       body: SafeArea(
         child: PreferenciasPage(
           onTerminar: () => Navigator.pushReplacementNamed(
-              context, AppRoutes.main,
-              arguments: usuario),
+            context,
+            AppRoutes.main,
+            arguments: usuario,
+          ),
         ),
       ),
     );

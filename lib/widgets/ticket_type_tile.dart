@@ -53,14 +53,20 @@ class TicketTypeTile extends StatelessWidget {
                   if (entrada.beneficios != null)
                     Text(
                       entrada.beneficios!,
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                 ],
               ),
             ),
             Text(
               precioTexto(entrada.precio),
-              style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
             ),
           ],
         ),

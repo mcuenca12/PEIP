@@ -25,14 +25,20 @@ class FilaTipoEntrada extends StatelessWidget {
         children: [
           Expanded(
             flex: 3,
-            child: PeipFormField(label: 'Nombre', child: PeipTextField(controller: nombre)),
+            child: PeipFormField(
+              label: 'Nombre',
+              child: PeipTextField(controller: nombre),
+            ),
           ),
           const SizedBox(width: 8),
           Expanded(
             flex: 2,
             child: PeipFormField(
               label: 'Precio',
-              child: PeipTextField(controller: precio, keyboardType: TextInputType.number),
+              child: PeipTextField(
+                controller: precio,
+                keyboardType: TextInputType.number,
+              ),
             ),
           ),
           IconButton(

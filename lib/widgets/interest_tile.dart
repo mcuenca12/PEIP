@@ -38,7 +38,13 @@ class InterestTile extends StatelessWidget {
               child: Stack(
                 children: [
                   Container(width: double.infinity, color: color),
-                  Center(child: Icon(iconoDe(categoria.icono), color: Colors.white, size: 28)),
+                  Center(
+                    child: Icon(
+                      iconoDe(categoria.icono),
+                      color: Colors.white,
+                      size: 28,
+                    ),
+                  ),
                   if (selected)
                     const Positioned(
                       top: 6,
@@ -46,7 +52,11 @@ class InterestTile extends StatelessWidget {
                       child: CircleAvatar(
                         radius: 10,
                         backgroundColor: Colors.white,
-                        child: Icon(Icons.check, size: 14, color: AppColors.brand600),
+                        child: Icon(
+                          Icons.check,
+                          size: 14,
+                          color: AppColors.brand600,
+                        ),
                       ),
                     ),
                 ],

@@ -56,53 +56,77 @@ class _DetalleEventoPageState extends State<DetalleEventoPage> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-                ImagenEvento(
+        ImagenEvento(
           imagenPath: e.imagenPath,
           color: colorImagenEvento(e.idEvento),
           width: double.infinity,
           height: 140,
           borderRadius: BorderRadius.circular(18),
-          child: Icon(iconoDe(widget.categoria.icono), size: 64, color: Colors.white),
+          child: Icon(
+            iconoDe(widget.categoria.icono),
+            size: 64,
+            color: Colors.white,
+          ),
         ),
-        
+
         const SizedBox(height: 16),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(spacing: 6, runSpacing: 4, children: [
-                  PeipBadge(
-                      tipo: PeipBadgeType.categoria, texto: widget.categoria.nombre),
-                  if (widget.porcentajeAfinidad != null)
-                    PeipBadge(
-                        tipo: PeipBadgeType.match,
-                        texto: '${widget.porcentajeAfinidad}% afinidad'),
-                ]),
-                const SizedBox(height: 6),
-                Text(e.titulo,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      PeipBadge(
+                        tipo: PeipBadgeType.categoria,
+                        texto: widget.categoria.nombre,
+                      ),
+                      if (widget.porcentajeAfinidad != null)
+                        PeipBadge(
+                          tipo: PeipBadgeType.match,
+                          texto: '${widget.porcentajeAfinidad}% afinidad',
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    e.titulo,
                     style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary)),
-                if (e.eslogan != null)
-                  Text(e.eslogan!,
-                      style:
-                          const TextStyle(color: AppColors.textSecondary, fontSize: 15)),
-              ],
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  if (e.eslogan != null)
+                    Text(
+                      e.eslogan!,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 15,
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-          IconButton(
-            tooltip: _guardado ? 'Quitar de guardados' : 'Guardar',
-            onPressed: _toggleGuardado,
-            icon: Icon(_guardado ? Icons.bookmark : Icons.bookmark_border,
-                color: AppColors.brand600),
-          ),
-        ]),
+            IconButton(
+              tooltip: _guardado ? 'Quitar de guardados' : 'Guardar',
+              onPressed: _toggleGuardado,
+              icon: Icon(
+                _guardado ? Icons.bookmark : Icons.bookmark_border,
+                color: AppColors.brand600,
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: 8),
         InfoRow(
-            icon: Icons.event,
-            texto: rangoFechas(e.fechaInicio, e.fechaFin, e.todoElDia)),
+          icon: Icons.event,
+          texto: rangoFechas(e.fechaInicio, e.fechaFin, e.todoElDia),
+        ),
         InfoRow(icon: Icons.place, texto: '${e.lugar} · ${widget.ciudad}'),
         InfoRow(icon: Icons.groups, texto: 'Organiza ${widget.organizador}'),
         if (e.aforo != null)
@@ -111,22 +135,32 @@ class _DetalleEventoPageState extends State<DetalleEventoPage> {
           InfoRow(icon: Icons.repeat, texto: 'Serie: ${widget.serieNombre}'),
         if (widget.edicionAnteriorTitulo != null)
           InfoRow(
-              icon: Icons.history,
-              texto: 'Edición anterior: ${widget.edicionAnteriorTitulo}'),
+            icon: Icons.history,
+            texto: 'Edición anterior: ${widget.edicionAnteriorTitulo}',
+          ),
         if (widget.etiquetas.isNotEmpty) ...[
           const SizedBox(height: 8),
-          Wrap(spacing: 6, runSpacing: 6, children: [
-            for (final t in widget.etiquetas) PeipChip(label: t.nombre),
-          ]),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final t in widget.etiquetas) PeipChip(label: t.nombre),
+            ],
+          ),
         ],
         if (e.descripcion != null) ...[
           const SectionHeader(titulo: 'Acerca del evento'),
-          Text(e.descripcion!, style: const TextStyle(color: AppColors.textPrimary)),
+          Text(
+            e.descripcion!,
+            style: const TextStyle(color: AppColors.textPrimary),
+          ),
         ],
         const SectionHeader(titulo: 'Entradas'),
         if (widget.entradas.isEmpty)
-          const Text('Aún no hay entradas disponibles.',
-              style: TextStyle(color: AppColors.textSecondary)),
+          const Text(
+            'Aún no hay entradas disponibles.',
+            style: TextStyle(color: AppColors.textSecondary),
+          ),
         for (final t in widget.entradas)
           TicketTypeTile(
             entrada: t,
@@ -135,34 +169,56 @@ class _DetalleEventoPageState extends State<DetalleEventoPage> {
           ),
         if (widget.entradas.isNotEmpty) ...[
           const SizedBox(height: 8),
-          Row(children: [
-            const Text('Cantidad', style: TextStyle(fontWeight: FontWeight.w600)),
-            const Spacer(),
-            IconButton(
-                onPressed: _cantidad > 1 ? () => setState(() => _cantidad--) : null,
-                icon: const Icon(Icons.remove_circle_outline)),
-            Text('$_cantidad',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-            IconButton(
-                onPressed: _cantidad < 10 ? () => setState(() => _cantidad++) : null,
-                icon: const Icon(Icons.add_circle_outline)),
-          ]),
+          Row(
+            children: [
+              const Text(
+                'Cantidad',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              const Spacer(),
+              IconButton(
+                onPressed: _cantidad > 1
+                    ? () => setState(() => _cantidad--)
+                    : null,
+                icon: const Icon(Icons.remove_circle_outline),
+              ),
+              Text(
+                '$_cantidad',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              IconButton(
+                onPressed: _cantidad < 10
+                    ? () => setState(() => _cantidad++)
+                    : null,
+                icon: const Icon(Icons.add_circle_outline),
+              ),
+            ],
+          ),
           if (_idEntrada != null) ...[
             const SizedBox(height: 4),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                const Text('Total: ',
-                    style: TextStyle(color: AppColors.textSecondary)),
+                const Text(
+                  'Total: ',
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
                 Text(
-                    precioTexto(widget.entradas
+                  precioTexto(
+                    widget.entradas
                             .firstWhere((t) => t.idEntrada == _idEntrada)
                             .precio *
-                        _cantidad),
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 16,
-                        color: AppColors.textPrimary)),
+                        _cantidad,
+                  ),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
               ],
             ),
           ],

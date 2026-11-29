@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-Color colorDeHex(String hex) => Color(int.parse(hex.replaceFirst('#', ''), radix: 16) | 0xFF000000);
+Color colorDeHex(String hex) =>
+    Color(int.parse(hex.replaceFirst('#', ''), radix: 16) | 0xFF000000);
 
 // color de fondo del evento, rota entre la paleta, no depende de la categoría
 Color colorImagenEvento(int idEvento) =>

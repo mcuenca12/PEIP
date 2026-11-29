@@ -18,7 +18,10 @@ class InferredTagRow extends StatelessWidget {
             flex: 2,
             child: Text(
               etiqueta,
-              style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
           Expanded(
@@ -36,7 +39,10 @@ class InferredTagRow extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             '${(peso * 100).round()}%',
-            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
           ),
         ],
       ),
