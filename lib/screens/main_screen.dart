@@ -233,7 +233,16 @@ class _MainScreenState extends State<MainScreen> {
   void _avisar(String mensaje) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensaje)));
 
-  void _borrarBusqueda(int id) => setState(() => _busquedas.removeWhere((b) => b.idBusqueda == id));
+  Future<void> _borrarBusqueda(int id) async {
+    try {
+      await BusquedaService().borrar(id);
+    } catch (_) {
+      if (mounted) _avisar('No pudimos borrar la búsqueda.');
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _busquedas.removeWhere((b) => b.idBusqueda == id));
+  }
 
   void _toggleCategoriaFiltro(int id) =>
       setState(() => _categoriaFiltro = _categoriaFiltro == id ? null : id);
@@ -241,13 +250,26 @@ class _MainScreenState extends State<MainScreen> {
   bool _estaGuardado(int idEvento) =>
       _guardados.any((g) => g.idUsuario == _usuario.idUsuario && g.idEvento == idEvento);
 
-  void _toggleGuardado(int idEvento) {
-    final uid = _usuario.idUsuario;
+  // La pantalla no cambia hasta que la base confirma: así no queda un corazón
+  // marcado que en realidad no se guardó.
+  Future<void> _toggleGuardado(int idEvento) async {
+    final estaba = _estaGuardado(idEvento);
+    final servicio = GuardadoService();
+    try {
+      if (estaba) {
+        await servicio.quitar(idEvento);
+      } else {
+        await servicio.guardar(idEvento);
+      }
+    } catch (_) {
+      if (mounted) _avisar('No pudimos actualizar tus guardados.');
+      return;
+    }
+    if (!mounted) return;
     setState(() {
-      final antes = _guardados.length;
-      _guardados.removeWhere((g) => g.idUsuario == uid && g.idEvento == idEvento);
-      if (_guardados.length == antes) {
-        _guardados.add(EventoGuardado(uid, idEvento, DateTime.now()));
+      _guardados.removeWhere((g) => g.idEvento == idEvento);
+      if (!estaba) {
+        _guardados.insert(0, EventoGuardado(_usuario.idUsuario, idEvento, DateTime.now()));
       }
     });
   }
@@ -267,14 +289,43 @@ class _MainScreenState extends State<MainScreen> {
     return lista;
   }
 
-  void _cancelarReserva(int idReserva) =>
-      setState(() => _reservas.removeWhere((r) => r.idReserva == idReserva));
+  Future<void> _cancelarReserva(int idReserva) async {
+    try {
+      await ReservaService().cancelar(idReserva);
+    } catch (_) {
+      if (mounted) _avisar('No pudimos cancelar la reserva.');
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _reservas.removeWhere((r) => r.idReserva == idReserva));
+  }
 
-  void _togglePersonalizacion(bool activa) =>
-      setState(() => _usuario = _usuario.copyWith(personalizacionActiva: activa));
+  // Apagar la personalización y cambiar los intereses mueven la afinidad, que
+  // la calcula la base, así que después de guardar hay que recargar.
+  Future<void> _togglePersonalizacion(bool activa) async {
+    final actualizado = _usuario.copyWith(personalizacionActiva: activa);
+    try {
+      await PerfilService().actualizar(actualizado);
+    } catch (_) {
+      if (mounted) _avisar('No pudimos guardar tu preferencia.');
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _usuario = actualizado);
+    await _cargarTodo();
+  }
 
-  void _actualizarIntereses(Set<int> intereses) =>
-      setState(() => _usuario = _usuario.copyWith(intereses: intereses));
+  Future<void> _actualizarIntereses(Set<int> intereses) async {
+    try {
+      await PerfilService().guardarIntereses(_usuario.idUsuario, intereses);
+    } catch (_) {
+      if (mounted) _avisar('No pudimos guardar tus intereses.');
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _usuario = _usuario.copyWith(intereses: intereses));
+    await _cargarTodo();
+  }
 
   void _abrirEvento(int idEvento) {
     final evento = _eventos.firstWhere((e) => e.idEvento == idEvento);
@@ -327,79 +378,42 @@ class _MainScreenState extends State<MainScreen> {
     ),
   );
 
-  void _guardarEvento(Evento e, List<TipoEntrada> entradas) {
+  // El servicio se encarga del evento, sus etiquetas y sus entradas. Después
+  // se recarga en lugar de parchar la lista: el id lo asigna la base, y la
+  // afinidad y el precio mínimo salen de la vista.
+  Future<void> _guardarEvento(Evento e, List<TipoEntrada> entradas) async {
     final nuevo = e.idEvento == 0;
-    final idEvento = nuevo
-        ? _eventos.fold(0, (m, x) => x.idEvento > m ? x.idEvento : m) + 1
-        : e.idEvento;
-    final guardado = Evento(
-      idEvento: idEvento,
-      titulo: e.titulo,
-      eslogan: e.eslogan,
-      descripcion: e.descripcion,
-      fechaInicio: e.fechaInicio,
-      fechaFin: e.fechaFin,
-      todoElDia: e.todoElDia,
-      lugar: e.lugar,
-      estado: e.estado,
-      aforo: e.aforo,
-      imagenPath: e.imagenPath,
-      idCategoria: e.idCategoria,
-      idOrganizador: e.idOrganizador,
-      idCiudad: e.idCiudad,
-      idSerie: e.idSerie,
-      idEventoAnterior: e.idEventoAnterior,
-      idEtiquetas: e.idEtiquetas,
-    );
-    setState(() {
+    final servicio = EventoService();
+    int? idCreado;
+    try {
       if (nuevo) {
-        _eventos.add(guardado);
-        _idRecienCreado = idEvento;
+        idCreado = await servicio.crear(e, entradas);
       } else {
-        _eventos[_eventos.indexWhere((x) => x.idEvento == idEvento)] = guardado;
-        final conservadas = entradas.map((t) => t.idEntrada).toSet();
-        final quitadas = _tiposEntrada
-            .where((t) => t.idEvento == idEvento && !conservadas.contains(t.idEntrada))
-            .map((t) => t.idEntrada)
-            .toSet();
-        _tiposEntrada.removeWhere((t) => quitadas.contains(t.idEntrada));
-        _reservas.removeWhere((r) => quitadas.contains(r.idEntrada));
-        _tiposEntrada.removeWhere(
-          (t) => t.idEvento == idEvento && conservadas.contains(t.idEntrada),
-        );
+        await servicio.actualizar(e, entradas);
       }
-      for (final t in entradas) {
-        _tiposEntrada.add(
-          TipoEntrada(
-            idEntrada: t.idEntrada != 0
-                ? t.idEntrada
-                : _tiposEntrada.fold(0, (m, x) => x.idEntrada > m ? x.idEntrada : m) + 1,
-            nombre: t.nombre,
-            precio: t.precio,
-            beneficios: t.beneficios,
-            idEvento: idEvento,
-          ),
-        );
-      }
-    });
+    } catch (_) {
+      if (mounted) _avisar('No pudimos guardar el evento.');
+      return;
+    }
+    if (!mounted) return;
+    _idRecienCreado = idCreado;
     Navigator.pop(context);
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(nuevo ? 'Evento publicado.' : 'Cambios guardados.')));
+    _avisar(nuevo ? 'Evento publicado.' : 'Cambios guardados.');
+    await _cargarTodo();
   }
 
-  void _reservar(int idEntrada, int cantidad) {
-    final siguiente = _reservas.fold(0, (m, r) => r.idReserva > m ? r.idReserva : m) + 1;
+  Future<void> _reservar(int idEntrada, int cantidad) async {
+    final Reserva reserva;
+    try {
+      reserva = await ReservaService().crear(idEntrada: idEntrada, cantidad: cantidad);
+    } catch (_) {
+      if (mounted) _avisar('No pudimos confirmar la reserva.');
+      return;
+    }
+    if (!mounted) return;
     final entrada = _tiposEntrada.firstWhere((t) => t.idEntrada == idEntrada);
-    final reserva = Reserva(
-      idReserva: siguiente,
-      cantidad: cantidad,
-      codigoQr: 'PEIP-E${entrada.idEvento}-R$siguiente',
-      fechaReserva: DateTime.now(),
-      idUsuario: _usuario.idUsuario,
-      idEntrada: idEntrada,
-    );
-    setState(() => _reservas.add(reserva));
     final evento = _eventos.firstWhere((e) => e.idEvento == entrada.idEvento);
+    setState(() => _reservas.insert(0, reserva));
     // quitar Detalle y Pago de la pila antes de mostrar el ticket
     Navigator.popUntil(context, ModalRoute.withName(AppRoutes.main));
     Navigator.pushNamed(
@@ -412,23 +426,23 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
-  void _eliminarEvento(int idEvento) {
-    setState(() {
-      final idsEntrada = _tiposEntrada
-          .where((t) => t.idEvento == idEvento)
-          .map((t) => t.idEntrada)
-          .toSet();
-      _reservas.removeWhere((r) => idsEntrada.contains(r.idEntrada));
-      _tiposEntrada.removeWhere((t) => t.idEvento == idEvento);
-      _guardados.removeWhere((g) => g.idEvento == idEvento);
-      _eventos.removeWhere((e) => e.idEvento == idEvento);
-    });
+  // Las entradas, las etiquetas, los guardados y las reservas se van en
+  // cascada con el evento: lo define el esquema, no esta pantalla.
+  Future<void> _eliminarEvento(int idEvento) async {
+    try {
+      await EventoService().eliminar(idEvento);
+    } catch (_) {
+      if (mounted) _avisar('No pudimos eliminar el evento.');
+      return;
+    }
+    if (!mounted) return;
     Navigator.pop(context);
+    await _cargarTodo();
   }
 
-  void _cerrarYCancelar(int idReserva) {
-    _cancelarReserva(idReserva);
-    Navigator.pop(context);
+  Future<void> _cerrarYCancelar(int idReserva) async {
+    await _cancelarReserva(idReserva);
+    if (mounted) Navigator.pop(context);
   }
 
   void _abrirTicket(int idReserva) {

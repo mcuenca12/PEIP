@@ -39,6 +39,15 @@ class PerfilService {
     );
   }
 
+  // Las tres columnas que Usuario.toMap devuelve son las de la tabla: nombre,
+  // ciudad y si la personalización está activa.
+  Future<void> actualizar(Usuario usuario) async {
+    await _db
+        .from(_tablaUsuario)
+        .update(usuario.toMap())
+        .eq('id_usuario', usuario.idUsuario);
+  }
+
   // Reemplaza los intereses: borra los anteriores e inserta la selección
   // nueva. Con un conjunto vacío el usuario queda sin intereses.
   Future<void> guardarIntereses(String idUsuario, Set<int> idCategorias) async {
