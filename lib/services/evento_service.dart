@@ -31,18 +31,21 @@ class EventoService {
     return fila['id_organizador'] as int;
   }
 
-  Future<List<EventoVista>> listar({int? idCategoria}) async {
-    final filas = await _db.rpc(
-      'recomendar_eventos',
-      params: {'p_id_categoria': idCategoria},
-    );
+  // El filtro por categoría se aplica en memoria (MainScreen._porCategoria):
+  // la app ya tiene los eventos cargados y cambiar de categoría no debe
+  // disparar otra consulta.
+  Future<List<EventoVista>> listar() async {
+    final filas = await _db.rpc('recomendar_eventos');
     return _aVistas(filas);
   }
 
   // Búsqueda por significado dentro de Postgres. Devuelve cero filas cuando
   // la consulta no cubre ningún concepto; la pantalla decide qué mostrar.
   Future<List<EventoVista>> buscar(String consulta) async {
-    final filas = await _db.rpc('buscar_eventos', params: {'p_consulta': consulta});
+    final filas = await _db.rpc(
+      'buscar_eventos',
+      params: {'p_consulta': consulta},
+    );
     return _aVistas(filas);
   }
 
@@ -76,7 +79,10 @@ class EventoService {
 
   Future<void> actualizar(Evento evento, List<TipoEntrada> entradas) async {
     final idEvento = evento.idEvento;
-    await _db.from(_tablaEvento).update(evento.toMap()).eq('id_evento', idEvento);
+    await _db
+        .from(_tablaEvento)
+        .update(evento.toMap())
+        .eq('id_evento', idEvento);
     await _db.from(_tablaEtiqueta).delete().eq('id_evento', idEvento);
     await _guardarEtiquetas(idEvento, evento.idEtiquetas);
 
@@ -97,7 +103,10 @@ class EventoService {
 
     for (final t in entradas) {
       if (t.idEntrada == 0) continue;
-      await _db.from(_tablaEntrada).update(t.toMap()).eq('id_entrada', t.idEntrada);
+      await _db
+          .from(_tablaEntrada)
+          .update(t.toMap())
+          .eq('id_entrada', t.idEntrada);
     }
     await _insertarEntradas(
       idEvento,
@@ -118,7 +127,10 @@ class EventoService {
     ]);
   }
 
-  Future<void> _insertarEntradas(int idEvento, List<TipoEntrada> entradas) async {
+  Future<void> _insertarEntradas(
+    int idEvento,
+    List<TipoEntrada> entradas,
+  ) async {
     if (entradas.isEmpty) return;
     await _db.from(_tablaEntrada).insert([
       for (final t in entradas) {...t.toMap(), 'id_evento': idEvento},

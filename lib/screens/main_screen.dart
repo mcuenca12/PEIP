@@ -166,7 +166,8 @@ class _MainScreenState extends State<MainScreen> {
     _cargarPerfil();
   }
 
-  Categoria _categoriaDe(int id) => _categorias.firstWhere((c) => c.idCategoria == id);
+  Categoria _categoriaDe(int id) =>
+      _categorias.firstWhere((c) => c.idCategoria == id);
 
   Ciudad _ciudadDe(int id) => _ciudades.firstWhere((c) => c.idCiudad == id);
 
@@ -176,7 +177,8 @@ class _MainScreenState extends State<MainScreen> {
     return precios.isEmpty ? 0 : precios.reduce((a, b) => a < b ? a : b);
   }
 
-  List<Evento> get _vigentes => _eventos.where((e) => e.estado != 'cancelado').toList();
+  List<Evento> get _vigentes =>
+      _eventos.where((e) => e.estado != 'cancelado').toList();
 
   List<Evento> get _porCategoria => _categoriaFiltro == null
       ? _vigentes
@@ -235,7 +237,8 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   void _avisar(String mensaje) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensaje)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(mensaje)));
 
   Future<void> _borrarBusqueda(int id) async {
     try {
@@ -251,8 +254,9 @@ class _MainScreenState extends State<MainScreen> {
   void _toggleCategoriaFiltro(int id) =>
       setState(() => _categoriaFiltro = _categoriaFiltro == id ? null : id);
 
-  bool _estaGuardado(int idEvento) =>
-      _guardados.any((g) => g.idUsuario == _usuario.idUsuario && g.idEvento == idEvento);
+  bool _estaGuardado(int idEvento) => _guardados.any(
+    (g) => g.idUsuario == _usuario.idUsuario && g.idEvento == idEvento,
+  );
 
   // La pantalla no cambia hasta que la base confirma: así no queda un corazón
   // marcado que en realidad no se guardó.
@@ -273,7 +277,10 @@ class _MainScreenState extends State<MainScreen> {
     setState(() {
       _guardados.removeWhere((g) => g.idEvento == idEvento);
       if (!estaba) {
-        _guardados.insert(0, EventoGuardado(_usuario.idUsuario, idEvento, DateTime.now()));
+        _guardados.insert(
+          0,
+          EventoGuardado(_usuario.idUsuario, idEvento, DateTime.now()),
+        );
       }
     });
   }
@@ -284,12 +291,20 @@ class _MainScreenState extends State<MainScreen> {
       .toList();
 
   List<TicketVista> get _misTickets {
-    final lista = _reservas.where((r) => r.idUsuario == _usuario.idUsuario).map((r) {
-      final entrada = _tiposEntrada.firstWhere((t) => t.idEntrada == r.idEntrada);
-      final evento = _eventos.firstWhere((e) => e.idEvento == entrada.idEvento);
-      return (reserva: r, entrada: entrada, evento: evento);
-    }).toList();
-    lista.sort((a, b) => b.reserva.fechaReserva.compareTo(a.reserva.fechaReserva));
+    final lista = _reservas.where((r) => r.idUsuario == _usuario.idUsuario).map(
+      (r) {
+        final entrada = _tiposEntrada.firstWhere(
+          (t) => t.idEntrada == r.idEntrada,
+        );
+        final evento = _eventos.firstWhere(
+          (e) => e.idEvento == entrada.idEvento,
+        );
+        return (reserva: r, entrada: entrada, evento: evento);
+      },
+    ).toList();
+    lista.sort(
+      (a, b) => b.reserva.fechaReserva.compareTo(a.reserva.fechaReserva),
+    );
     return lista;
   }
 
@@ -357,9 +372,12 @@ class _MainScreenState extends State<MainScreen> {
             .toList(),
         guardado: _estaGuardado(idEvento),
         esPropio: evento.idOrganizador == _idOrganizador,
-        porcentajeAfinidad: _usuario.personalizacionActiva ? _afinidad[idEvento] : null,
+        porcentajeAfinidad: _usuario.personalizacionActiva
+            ? _afinidad[idEvento]
+            : null,
         onToggleGuardado: () => _toggleGuardado(idEvento),
-        onReservar: (idEntrada, cantidad) => _irAPagar(evento.titulo, idEntrada, cantidad),
+        onReservar: (idEntrada, cantidad) =>
+            _irAPagar(evento.titulo, idEntrada, cantidad),
         onEditar: () => _editarEvento(evento),
         onEliminar: () => _eliminarEvento(idEvento),
       ),
@@ -429,7 +447,10 @@ class _MainScreenState extends State<MainScreen> {
   Future<void> _reservar(int idEntrada, int cantidad) async {
     final Reserva reserva;
     try {
-      reserva = await ReservaService().crear(idEntrada: idEntrada, cantidad: cantidad);
+      reserva = await ReservaService().crear(
+        idEntrada: idEntrada,
+        cantidad: cantidad,
+      );
     } catch (_) {
       if (mounted) _avisar('No pudimos confirmar la reserva.');
       return;
@@ -470,11 +491,16 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   void _abrirTicket(int idReserva) {
-    final ticket = _misTickets.firstWhere((t) => t.reserva.idReserva == idReserva);
+    final ticket = _misTickets.firstWhere(
+      (t) => t.reserva.idReserva == idReserva,
+    );
     Navigator.pushNamed(
       context,
       AppRoutes.ticket,
-      arguments: TicketArgs(ticket: ticket, onCancelar: () => _cerrarYCancelar(idReserva)),
+      arguments: TicketArgs(
+        ticket: ticket,
+        onCancelar: () => _cerrarYCancelar(idReserva),
+      ),
     );
   }
 
@@ -507,8 +533,11 @@ class _MainScreenState extends State<MainScreen> {
     _irAlLogin();
   }
 
-  void _irAlLogin() =>
-      Navigator.pushNamedAndRemoveUntil(context, AppRoutes.login, (route) => false);
+  void _irAlLogin() => Navigator.pushNamedAndRemoveUntil(
+    context,
+    AppRoutes.login,
+    (route) => false,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -517,7 +546,8 @@ class _MainScreenState extends State<MainScreen> {
         body: SafeArea(
           child: _errorPerfil
               ? ErrorState(
-                  mensaje: 'No pudimos cargar tu perfil. Revisa tu conexión '
+                  mensaje:
+                      'No pudimos cargar tu perfil. Revisa tu conexión '
                       'e inténtalo de nuevo.',
                   onReintentar: _reintentarPerfil,
                 )
@@ -534,6 +564,14 @@ class _MainScreenState extends State<MainScreen> {
               : const LoadingState(mensaje: 'Cargando eventos...'),
         ),
       );
+    }
+    // El empujón hacia arriba solo debe verse en el primer render tras crear
+    // el evento: si se deja fijo, el mismo evento quedaría de primero para
+    // siempre, sin importar fecha o afinidad.
+    if (_idRecienCreado != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _idRecienCreado = null);
+      });
     }
     return Scaffold(
       appBar: AppBar(title: Text(_titulos[_tab])),

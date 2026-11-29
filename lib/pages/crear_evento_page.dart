@@ -15,10 +15,14 @@ class _EntradaForm {
   final TextEditingController precio;
   final TextEditingController beneficios;
 
-  _EntradaForm({this.idEntrada = 0, String nombre = '', int precio = 0, String beneficios = ''})
-    : nombre = TextEditingController(text: nombre),
-      precio = TextEditingController(text: precio.toString()),
-      beneficios = TextEditingController(text: beneficios);
+  _EntradaForm({
+    this.idEntrada = 0,
+    String nombre = '',
+    int precio = 0,
+    String beneficios = '',
+  }) : nombre = TextEditingController(text: nombre),
+       precio = TextEditingController(text: precio.toString()),
+       beneficios = TextEditingController(text: beneficios);
 
   void dispose() {
     nombre.dispose();
@@ -72,7 +76,7 @@ class _CrearEventoPageState extends State<CrearEventoPage> {
   int? _idEventoAnterior;
   int? _idSerie;
   int? _anteriorElegido;
-    // imagen elegida en la galería; solo se sube a Storage al guardar
+  // imagen elegida en la galería; solo se sube a Storage al guardar
   Uint8List? _imagen;
   String _extension = 'jpg';
   bool _subiendo = false;
@@ -92,7 +96,11 @@ class _CrearEventoPageState extends State<CrearEventoPage> {
     }
   }
 
-  void _cargar(Evento e, List<TipoEntrada> entradas, {required bool desplazar}) {
+  void _cargar(
+    Evento e,
+    List<TipoEntrada> entradas, {
+    required bool desplazar,
+  }) {
     _titulo.text = e.titulo;
     _eslogan.text = e.eslogan ?? '';
     _descripcion.text = e.descripcion ?? '';
@@ -146,14 +154,18 @@ class _CrearEventoPageState extends State<CrearEventoPage> {
     );
     if (d == null || !mounted) return null;
     if (_todoElDia) return DateTime(d.year, d.month, d.day);
-    final t = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(actual));
+    final t = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(actual),
+    );
     if (t == null) return null;
     return DateTime(d.year, d.month, d.day, t.hour, t.minute);
   }
 
-  void _aviso(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+  void _aviso(String m) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
 
-    Future<void> _elegirImagen() async {
+  Future<void> _elegirImagen() async {
     final archivo = await ImagePicker().pickImage(
       source: ImageSource.gallery,
       maxWidth: 1200, // se reduce para que la subida sea liviana
@@ -161,6 +173,7 @@ class _CrearEventoPageState extends State<CrearEventoPage> {
     );
     if (archivo == null) return;
     final bytes = await archivo.readAsBytes();
+    if (!mounted) return;
     setState(() {
       _imagen = bytes;
       _extension = archivo.name.split('.').last.toLowerCase();
@@ -189,12 +202,14 @@ class _CrearEventoPageState extends State<CrearEventoPage> {
           idEntrada: f.idEntrada,
           nombre: nombre,
           precio: precio,
-          beneficios: f.beneficios.text.trim().isEmpty ? null : f.beneficios.text.trim(),
+          beneficios: f.beneficios.text.trim().isEmpty
+              ? null
+              : f.beneficios.text.trim(),
           idEvento: widget.evento?.idEvento ?? 0,
         ),
       );
     }
-        // si no se eligió otra imagen se conserva la que había (RN-05)
+    // si no se eligió otra imagen se conserva la que había (RN-05)
     var imagenPath = widget.evento?.imagenPath;
     if (_imagen != null) {
       setState(() => _subiendo = true);
@@ -209,11 +224,14 @@ class _CrearEventoPageState extends State<CrearEventoPage> {
       }
       if (!mounted) return;
       setState(() => _subiendo = false);
-    }final evento = Evento(
+    }
+    final evento = Evento(
       idEvento: widget.evento?.idEvento ?? 0,
       titulo: _titulo.text.trim(),
       eslogan: _eslogan.text.trim().isEmpty ? null : _eslogan.text.trim(),
-      descripcion: _descripcion.text.trim().isEmpty ? null : _descripcion.text.trim(),
+      descripcion: _descripcion.text.trim().isEmpty
+          ? null
+          : _descripcion.text.trim(),
       fechaInicio: _inicio,
       fechaFin: _todoElDia && !_fin.isAfter(_inicio) ? _inicio : _fin,
       todoElDia: _todoElDia,
@@ -221,7 +239,7 @@ class _CrearEventoPageState extends State<CrearEventoPage> {
       estado: estado,
       aforo: int.tryParse(_aforo.text.trim()),
       // la pantalla de imagen todavía no existe: se conserva la que ya tenía
-            imagenPath: imagenPath,
+      imagenPath: imagenPath,
       idCategoria: _idCategoria,
       idOrganizador: widget.evento?.idOrganizador ?? widget.idOrganizador,
       idCiudad: _idCiudad,
@@ -248,20 +266,29 @@ class _CrearEventoPageState extends State<CrearEventoPage> {
               _idSerie = e.idSerie;
             }),
           ),
-                PeipSectionCard(
+        PeipSectionCard(
           titulo: 'Imagen de portada',
           child: Column(
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: _imagen != null
-                    ? Image.memory(_imagen!, height: 140, width: double.infinity, fit: BoxFit.cover)
+                    ? Image.memory(
+                        _imagen!,
+                        height: 140,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                      )
                     : ImagenEvento(
                         imagenPath: widget.evento?.imagenPath,
                         color: colorImagenEvento(widget.evento?.idEvento ?? 0),
                         width: double.infinity,
                         height: 140,
-                        child: const Icon(Icons.image, size: 48, color: Colors.white),
+                        child: const Icon(
+                          Icons.image,
+                          size: 48,
+                          color: Colors.white,
+                        ),
                       ),
               ),
               const SizedBox(height: 12),
@@ -300,7 +327,10 @@ class _CrearEventoPageState extends State<CrearEventoPage> {
                   isExpanded: true,
                   items: [
                     for (final c in widget.categorias)
-                      DropdownMenuItem(value: c.idCategoria, child: Text(c.nombre)),
+                      DropdownMenuItem(
+                        value: c.idCategoria,
+                        child: Text(c.nombre),
+                      ),
                   ],
                   onChanged: (v) => setState(() => _idCategoria = v!),
                 ),
@@ -308,7 +338,10 @@ class _CrearEventoPageState extends State<CrearEventoPage> {
               const SizedBox(height: 12),
               PeipFormField(
                 label: 'Aforo',
-                child: PeipTextField(controller: _aforo, keyboardType: TextInputType.number),
+                child: PeipTextField(
+                  controller: _aforo,
+                  keyboardType: TextInputType.number,
+                ),
               ),
             ],
           ),
@@ -331,7 +364,9 @@ class _CrearEventoPageState extends State<CrearEventoPage> {
                   leading: const Icon(Icons.event),
                   title: const Text('Inicio'),
                   subtitle: Text(
-                    _todoElDia ? fechaCorta(_inicio) : '${fechaCorta(_inicio)} ${hora(_inicio)}',
+                    _todoElDia
+                        ? fechaCorta(_inicio)
+                        : '${fechaCorta(_inicio)} ${hora(_inicio)}',
                   ),
                   onTap: () async {
                     final d = await _elegirFecha(_inicio);
@@ -343,7 +378,9 @@ class _CrearEventoPageState extends State<CrearEventoPage> {
                   leading: const Icon(Icons.event_available),
                   title: const Text('Fin'),
                   subtitle: Text(
-                    _todoElDia ? fechaCorta(_fin) : '${fechaCorta(_fin)} ${hora(_fin)}',
+                    _todoElDia
+                        ? fechaCorta(_fin)
+                        : '${fechaCorta(_fin)} ${hora(_fin)}',
                   ),
                   onTap: () async {
                     final d = await _elegirFecha(_fin);
@@ -365,7 +402,10 @@ class _CrearEventoPageState extends State<CrearEventoPage> {
                   isExpanded: true,
                   items: [
                     for (final c in widget.ciudades)
-                      DropdownMenuItem(value: c.idCiudad, child: Text(c.nombre)),
+                      DropdownMenuItem(
+                        value: c.idCiudad,
+                        child: Text(c.nombre),
+                      ),
                   ],
                   onChanged: (v) => setState(() => _idCiudad = v!),
                 ),
@@ -410,7 +450,9 @@ class _CrearEventoPageState extends State<CrearEventoPage> {
                   label: t.nombre,
                   selected: _etiquetas.contains(t.idEtiqueta),
                   onTap: () => setState(() {
-                    if (!_etiquetas.add(t.idEtiqueta)) _etiquetas.remove(t.idEtiqueta);
+                    if (!_etiquetas.add(t.idEtiqueta)) {
+                      _etiquetas.remove(t.idEtiqueta);
+                    }
                   }),
                 ),
             ],
@@ -423,16 +465,16 @@ class _CrearEventoPageState extends State<CrearEventoPage> {
               child: PeipButton(
                 label: 'Guardar borrador',
                 kind: PeipButtonKind.secondary,
-                                onPressed: _subiendo ? null : () => _guardar('borrador'),
+                onPressed: _subiendo ? null : () => _guardar('borrador'),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: PeipButton(
-                              label: _subiendo
+                label: _subiendo
                     ? 'Subiendo imagen...'
                     : (_editando ? 'Guardar cambios' : 'Publicar'),
-                onPressed: _subiendo ? null : () => _guardar('publicado'),  
+                onPressed: _subiendo ? null : () => _guardar('publicado'),
               ),
             ),
           ],

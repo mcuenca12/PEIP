@@ -50,16 +50,14 @@ class _RegistroScreenState extends State<RegistroScreen> {
     }
   }
 
+  // RegistroPage ya valida nombre, correo y largo de la contraseña antes de
+  // llegar aquí (mismo patrón que LoginPage/LoginScreen).
   Future<String?> _intentarRegistro(
     String nombre,
     String email,
     String pass,
     int idCiudad,
   ) async {
-    if (nombre.trim().isEmpty || !email.contains('@')) {
-      return 'Escribe un nombre y un correo válido.';
-    }
-    if (pass.length < 6) return mensajeContrasenaCorta;
     try {
       final auth = AuthService();
       await auth.registrar(
@@ -98,10 +96,7 @@ class _RegistroScreenState extends State<RegistroScreen> {
                 mensaje: 'No pudimos cargar las ciudades.',
                 onReintentar: _cargarCiudades,
               )
-            : RegistroPage(
-                ciudades: _ciudades,
-                onRegistro: _intentarRegistro,
-              ),
+            : RegistroPage(ciudades: _ciudades, onRegistro: _intentarRegistro),
       ),
     );
   }

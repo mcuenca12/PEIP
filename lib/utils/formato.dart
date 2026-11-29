@@ -1,6 +1,16 @@
 const _meses = [
-  'ene', 'feb', 'mar', 'abr', 'may', 'jun',
-  'jul', 'ago', 'sep', 'oct', 'nov', 'dic'
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sep',
+  'oct',
+  'nov',
+  'dic',
 ];
 
 String fechaCorta(DateTime d) => '${d.day} ${_meses[d.month - 1]} ${d.year}';
@@ -9,8 +19,15 @@ String hora(DateTime d) =>
     '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
 
 String rangoFechas(DateTime ini, DateTime fin, bool todoElDia) {
-  if (todoElDia) return '${fechaCorta(ini)} · Todo el día';
-  return '${fechaCorta(ini)} · ${hora(ini)} - ${hora(fin)}';
+  final mismoDia =
+      ini.year == fin.year && ini.month == fin.month && ini.day == fin.day;
+  if (todoElDia) {
+    return mismoDia
+        ? '${fechaCorta(ini)} · Todo el día'
+        : '${fechaCorta(ini)} - ${fechaCorta(fin)} · Todo el día';
+  }
+  if (mismoDia) return '${fechaCorta(ini)} · ${hora(ini)} - ${hora(fin)}';
+  return '${fechaCorta(ini)} ${hora(ini)} - ${fechaCorta(fin)} ${hora(fin)}';
 }
 
 String precioTexto(int precio) {

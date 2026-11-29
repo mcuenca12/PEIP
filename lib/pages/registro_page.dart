@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../model/models.dart';
 import '../theme/app_colors.dart';
+import '../utils/mensajes_auth.dart';
 import '../widgets/widgets.dart';
 
 class RegistroPage extends StatefulWidget {
@@ -43,7 +44,19 @@ class _RegistroPageState extends State<RegistroPage> {
     super.dispose();
   }
 
+  String? _validar() {
+    if (_nombre.text.trim().isEmpty) return 'Escribe tu nombre.';
+    if (!_email.text.trim().contains('@')) return 'Escribe un correo válido.';
+    if (_pass.text.length < 6) return mensajeContrasenaCorta;
+    return null;
+  }
+
   Future<void> _submit() async {
+    final invalido = _validar();
+    if (invalido != null) {
+      setState(() => _error = invalido);
+      return;
+    }
     setState(() {
       _cargando = true;
       _error = null;

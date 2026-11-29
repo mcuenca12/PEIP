@@ -49,6 +49,18 @@ class ExplorarPage extends StatefulWidget {
 class _ExplorarPageState extends State<ExplorarPage> {
   late final _ctrl = TextEditingController(text: widget.consulta);
 
+  // ExplorarPage vive en un IndexedStack y no se recrea entre pestañas, así
+  // que cuando MainScreen resetea la consulta desde fuera (tras crear un
+  // evento, por ejemplo) hay que reflejarlo en el campo a mano.
+  @override
+  void didUpdateWidget(covariant ExplorarPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.consulta != oldWidget.consulta &&
+        widget.consulta != _ctrl.text) {
+      _ctrl.text = widget.consulta;
+    }
+  }
+
   @override
   void dispose() {
     _ctrl.dispose();
@@ -75,41 +87,49 @@ class _ExplorarPageState extends State<ExplorarPage> {
           ),
           if (!hayConsulta && widget.recientes.isNotEmpty) ...[
             const SizedBox(height: 10),
-            Wrap(spacing: 8, runSpacing: 4, children: [
-              for (final r in widget.recientes)
-                InputChip(
-                  label: Text(r.texto),
-                  onPressed: () {
-                    _ctrl.text = r.texto;
-                    widget.onBuscar(r.texto);
-                  },
-                  onDeleted: () => widget.onBorrarReciente(r.idBusqueda),
-                ),
-            ]),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final r in widget.recientes)
+                  InputChip(
+                    label: Text(r.texto),
+                    onPressed: () {
+                      _ctrl.text = r.texto;
+                      widget.onBuscar(r.texto);
+                    },
+                    onDeleted: () => widget.onBorrarReciente(r.idBusqueda),
+                  ),
+              ],
+            ),
           ],
           const SizedBox(height: 10),
           SizedBox(
             height: 40,
-            child: ListView(scrollDirection: Axis.horizontal, children: [
-              for (final c in widget.categorias) ...[
-                PeipChip(
-                  label: c.nombre,
-                  selected: widget.categoriaFiltro == c.idCategoria,
-                  onTap: () => widget.onToggleCategoria(c.idCategoria),
-                ),
-                const SizedBox(width: 8),
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                for (final c in widget.categorias) ...[
+                  PeipChip(
+                    label: c.nombre,
+                    selected: widget.categoriaFiltro == c.idCategoria,
+                    onTap: () => widget.onToggleCategoria(c.idCategoria),
+                  ),
+                  const SizedBox(width: 8),
+                ],
               ],
-            ]),
+            ),
           ),
           Expanded(
             child: eventos.isEmpty
                 ? const EmptyState(
                     icon: Icons.search_off,
                     titulo: 'Sin eventos',
-                    mensaje: 'No hay nada que mostrar con ese filtro.')
+                    mensaje: 'No hay nada que mostrar con ese filtro.',
+                  )
                 : hayConsulta
-                    ? _listaResultados(eventos)
-                    : _listaRecomendados(eventos),
+                ? _listaResultados(eventos)
+                : _listaRecomendados(eventos),
           ),
         ],
       ),
@@ -117,42 +137,52 @@ class _ExplorarPageState extends State<ExplorarPage> {
   }
 
   Widget _listaRecomendados(List<Evento> eventos) {
-    return ListView(children: [
-      const SectionHeader(titulo: 'Recomendados para ti'),
-      for (final e in eventos)
-        EventCard(
-          evento: e,
-          categoria: widget.categoriaDe(e.idCategoria),
-          ciudad: widget.ciudadDe(e.idCiudad).nombre,
-          guardado: widget.estaGuardado(e.idEvento),
-          precioMinimo: widget.precioMinimoDe(e.idEvento),
-          porcentajeAfinidad:
-              widget.personalizacionActiva ? widget.afinidadDe(e) : null,
-          onTap: () => widget.onAbrirEvento(e.idEvento),
-          onToggleGuardado: () => widget.onToggleGuardado(e.idEvento),
-        ),
-    ]);
+    return ListView(
+      children: [
+        const SectionHeader(titulo: 'Recomendados para ti'),
+        for (final e in eventos)
+          EventCard(
+            evento: e,
+            categoria: widget.categoriaDe(e.idCategoria),
+            ciudad: widget.ciudadDe(e.idCiudad).nombre,
+            guardado: widget.estaGuardado(e.idEvento),
+            precioMinimo: widget.precioMinimoDe(e.idEvento),
+            porcentajeAfinidad: widget.personalizacionActiva
+                ? widget.afinidadDe(e)
+                : null,
+            onTap: () => widget.onAbrirEvento(e.idEvento),
+            onToggleGuardado: () => widget.onToggleGuardado(e.idEvento),
+          ),
+      ],
+    );
   }
 
   Widget _listaResultados(List<Evento> eventos) {
-    return ListView(children: [
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Text('${eventos.length} resultados',
+    return ListView(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Text(
+            '${eventos.length} resultados',
             style: const TextStyle(
-                fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-      ),
-      SemanticNote(coincidenciaExacta: widget.resultado.coincidenciaExacta),
-      const SizedBox(height: 4),
-      for (final e in eventos)
-        ResultRow(
-          evento: e,
-          categoria: widget.categoriaDe(e.idCategoria),
-          precioMinimo: widget.precioMinimoDe(e.idEvento),
-          porcentajeAfinidad:
-              widget.personalizacionActiva ? widget.afinidadDe(e) : null,
-          onTap: () => widget.onAbrirEvento(e.idEvento),
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
         ),
-    ]);
+        SemanticNote(coincidenciaExacta: widget.resultado.coincidenciaExacta),
+        const SizedBox(height: 4),
+        for (final e in eventos)
+          ResultRow(
+            evento: e,
+            categoria: widget.categoriaDe(e.idCategoria),
+            precioMinimo: widget.precioMinimoDe(e.idEvento),
+            porcentajeAfinidad: widget.personalizacionActiva
+                ? widget.afinidadDe(e)
+                : null,
+            onTap: () => widget.onAbrirEvento(e.idEvento),
+          ),
+      ],
+    );
   }
 }
