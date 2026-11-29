@@ -70,13 +70,13 @@ memoria y debe pasar a operar contra la base de datos.
   - Criterios: políticas de acceso por fila; verificado con dos cuentas
     distintas.
 
-- [ ] **HU-06: Operaciones contra la base de datos**
+- [x] **HU-06: Operaciones contra la base de datos**
   - Como usuario quiero que lo que hago quede guardado para encontrarlo al
     volver a abrir la aplicación.
   - Criterios: ninguna pantalla consulta datos en memoria; toda consulta pasa
     por una clase de servicio.
 
-- [ ] **HU-07: Estados de carga y error**
+- [x] **HU-07: Estados de carga y error**
   - Como usuario quiero saber cuándo la aplicación está trabajando y cuándo
     algo falló.
   - Criterios: indicador de carga en toda operación remota; mensaje de error

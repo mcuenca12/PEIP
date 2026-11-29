@@ -3,12 +3,13 @@
 ## 1. Resumen Ejecutivo
 
 - **Proyecto**: PEIP — módulo de búsqueda y recomendación de eventos de Peewah
-- **Repositorio**: github.com/mcuenca12/PEIP (el proyecto Flutter vive en `peip-app/`)
+- **Repositorio**: github.com/mcuenca12/PEIP (el proyecto Flutter está en la raíz)
 - **Rama de trabajo**: `main`
 - **Plataforma objetivo**: Flutter, móvil
-- **Estado general**: prototipo navegable completo con datos simulados en
-  memoria. Entrega 3 cerrada. Arrancando la entrega 4, que lleva la aplicación
-  a funcionar contra Supabase.
+- **Estado general**: la aplicación funciona contra Supabase. Los cuatro
+  bloques de la entrega 4 están cerrados: base de datos y búsqueda,
+  autenticación y sesión, persistencia y servicios, e imágenes de portada. No
+  queda ningún dato simulado en el código.
 
 ---
 
@@ -53,11 +54,13 @@ constructor y reportan con callbacks.
 - `lib/screens/` (9 archivos): únicos con `Scaffold`, `AppBar` y navegación.
 - `lib/pages/` (12 archivos): contenido del `body`, sin `Scaffold`. Ocho son
   `StatefulWidget` por estado efímero de formulario.
-- `lib/widgets/` (22 archivos más el barrel): componentes reutilizables,
+- `lib/widgets/` (24 archivos más el barrel): componentes reutilizables,
   correspondientes a la galería de la entrega 2 más los que hicieron falta en
   el código.
+- `lib/services/` (8 archivos): la única capa que habla con Supabase. Ninguna
+  pantalla consulta la base directamente.
 - `lib/model/`: una clase por tabla del MER, con `fromMap`/`toMap` contra las
-  columnas reales, más `mock_data.dart`.
+  columnas reales, y los records de vista en `vistas.dart`.
 - `lib/theme/`: colores, tipografía, iconos y sombras del diseño.
 - `lib/utils/`: formateo de fecha y precio, cálculo de afinidad y búsqueda por
   significado.
@@ -66,20 +69,33 @@ constructor y reportan con callbacks.
 
 ## 4. Origen de los Datos
 
-Actualmente toda la información proviene de `lib/model/mock_data.dart`,
-cargada en memoria por `MainScreen` al iniciar. El cálculo de afinidad y la
-búsqueda por significado se resuelven en el dispositivo, en
-`lib/utils/busqueda.dart`.
+Toda la información viene de Supabase a través de `lib/services/`. No hay
+datos en memoria: `mock_data.dart` y `utils/busqueda.dart` se eliminaron.
 
-La búsqueda compara palabras clave de la consulta contra título, eslogan,
-descripción, categoría y etiquetas, con un diccionario de sinónimos
-español-inglés. Pide dos coincidencias cuando la consulta trae varias palabras
-y una cuando trae una sola, para no devolver medio catálogo por una palabra
-suelta de una frase larga.
+Los ocho servicios son `AuthService` y `PerfilService` (sesión y perfil),
+`CatalogoService` (ciudades, categorías, etiquetas, organizadores, series),
+`EventoService` (listar, buscar, crear, editar, eliminar), `GuardadoService`,
+`ReservaService`, `BusquedaService` e `ImagenService` (Storage).
 
-Los modelos ya saben leerse y escribirse contra las columnas de la base, de
-modo que los servicios solo tienen que hacer las consultas. El identificador
-de usuario es el uuid de `auth.users`, no un entero.
+Tres decisiones gobiernan esta capa:
+
+- **Los listados no salen de la tabla `evento` sino de las funciones
+  `recomendar_eventos` y `buscar_eventos`**, que devuelven la vista
+  `v_evento`. Esa vista ya trae las etiquetas agregadas, el precio mínimo y la
+  afinidad del usuario en sesión, y las funciones ordenan por relevancia,
+  afinidad y fecha. La aplicación no vuelve a ordenar ni a calcular afinidad.
+- **Ninguna consulta filtra por usuario.** Las políticas de acceso por fila ya
+  restringen a `auth.uid() = id_usuario`; repetir el filtro en Dart duplicaría
+  la regla en dos lugares.
+- **La pantalla solo cambia cuando la base confirma.** Se descartaron las
+  actualizaciones optimistas: mostrar una reserva que no existe es peor que
+  esperar la respuesta. Ante un fallo se avisa con `ScaffoldMessenger` y las
+  listas quedan intactas.
+
+Las escrituras que mueven algo calculado por la base —crear, editar o eliminar
+un evento, cambiar los intereses, apagar la personalización— recargan todo.
+Las que son una sola fila —guardar, cancelar una reserva, borrar una
+búsqueda— parchan la lista local.
 
 ---
 
@@ -103,23 +119,24 @@ bloque antes de escribir código.
 
 ### Avance
 
-- Santiago tiene el esquema y las políticas en la rama `dev-santiago`, con la
-  vista `v_evento` y las funciones de búsqueda y afinidad. Falta mergear a
-  `main` y falta el archivo de datos semilla.
-- Alejandro cerró el bloque de autenticación (SPEC-002, PLAN-002, TASK-002):
-  cliente de Supabase en `main.dart`, `AuthService` y `PerfilService` en
-  `lib/services/`, login, registro, intereses del onboarding y cierre de
-  sesión contra Supabase, y guardia de sesión (con sesión guardada la app
-  arranca en `/main` y `MainScreen` carga el perfil con el id de la sesión).
-  Registro y onboarding leen ciudades y categorías de `MockData`, con los
-  mismos ids del seed, hasta que exista `CatalogoService`.
-- Mateo tiene los modelos serializados, los estados de carga y error, y las
-  pruebas. Los servicios quedan bloqueados hasta que exista el cliente.
-- Jacobo cerró las imágenes de portada: bucket público `portadas` con subida
-  solo en la carpeta propia (`supabase/04_storage.sql`), `ImagenService`, el
-  widget `ImagenEvento` con el bloque de color como respaldo, y la subida desde
-  `crear_evento_page.dart` con `image_picker`. En la base solo se guarda la
-  ruta, en `evento.imagen_path`.
+Los cuatro bloques están cerrados y mergeados en `main`.
+
+- **Base de datos y búsqueda** (Santiago Laverde): `supabase/01_schema.sql`,
+  `02_policies.sql` y `03_seed.sql`. 15 tablas, 12 índices, 27 políticas, 11
+  funciones y la vista `v_evento`. Búsqueda de texto completo con `tsvector`,
+  índice GIN, `unaccent` y tabla `sinonimo`; `afinidad()` calcula la
+  coincidencia dentro de la base.
+- **Autenticación y sesión** (Alejandro Arango): cliente de Supabase en
+  `main.dart`, `AuthService` y `PerfilService`, login, registro, intereses del
+  onboarding, cierre de sesión y guardia de sesión al abrir la aplicación.
+- **Persistencia y servicios** (Mateo Cuenca): los once modelos con
+  `fromMap`/`toMap`, los cinco servicios de datos, `LoadingState` y
+  `ErrorState`, la carga y las escrituras en `MainScreen`, y el retiro de los
+  datos simulados.
+- **Imágenes de portada** (Jacobo Sandoval): `supabase/04_storage.sql` con el
+  bucket `portadas` y su política, `ImagenService`, el widget `ImagenEvento`
+  con bloque de color como respaldo, y la subida con `image_picker`. En la base
+  solo se guarda la ruta, en `evento.imagen_path`.
 
 ### Decisiones resueltas
 
@@ -127,19 +144,44 @@ bloque antes de escribir código.
   `auth.users (id)`. Era la decisión abierta del plan de persistencia.
 - Los catálogos (ciudad, categoría, etiqueta, organizador, serie) se leen y no
   se escriben desde el cliente, así que sus modelos no llevan `toMap`.
+- Las pantallas que se abren desde `MainScreen` reciben los datos de
+  referencia por argumentos de ruta, ya resueltos; las que viven antes del
+  login (registro y onboarding) cargan su propio catálogo. La política
+  `ciudad_select` permite `anon`, que es lo que hace posible llenar el selector
+  de ciudades del registro sin sesión.
+- Los tipos de entrada no se reemplazan en bloque al editar un evento:
+  `reserva.id_entrada` tiene `on delete cascade`, así que borrarlos borraría
+  las reservas. `EventoService.actualizar` solo quita los que el organizador
+  sacó del formulario.
+- El `codigo_qr` lo genera la base con el valor por defecto de la columna, de
+  modo que `ReservaService.crear` lee la fila de vuelta.
 
 ---
 
 ## 6. Deuda Conocida
 
-- `main_screen.dart` es el archivo más largo del proyecto (412 líneas). Es por
-  diseño: concentra el estado de la aplicación y no tiene métodos `_build`.
+- **Las etiquetas inferidas no se infieren.** `usuario_etiqueta.peso` solo lo
+  escribe `03_seed.sql`: no hay trigger ni servicio que lo actualice con el
+  comportamiento del usuario. La afinidad funciona, pero no aprende, y la
+  pantalla de perfil muestra como inferidas unas etiquetas que están
+  sembradas. Es el hueco más visible entre lo que promete el RF-03 y lo que
+  hace el código.
+- **`afinidad()` usa tres entradas, no cuatro.** La visión menciona los
+  eventos guardados entre los insumos de la afinidad; la función solo mira
+  intereses declarados, pesos de etiquetas y ciudad.
+- **`periodicidad` se guarda y nunca se lee.** No hay pantalla para crear o
+  elegir una serie: `id_serie` solo se hereda al copiar una edición anterior.
+- `main_screen.dart` llegó a 622 líneas. Es por diseño —concentra el estado y
+  no tiene métodos `_build`— pero ya es el doble del siguiente archivo.
 - Quedan cinco métodos `Widget _...` privados en `pago_page`, `ticket_page`,
-  `explorar_page` (dos) y `peip_badge`. El de `preferencias_page` pasó a
-  `lib/widgets/pregunta_opciones.dart`. Los dos de
-  `explorar_page` son listas de eventos y probablemente sean un solo widget.
-- `v_evento` ya expone `precio_minimo` y `afinidad` calculados, pero el modelo
-  `Evento` todavía no los lee: los resuelve el cliente en `main_screen` y
-  `lib/utils/busqueda.dart`. Salen de ahí cuando entren los servicios.
-- `Usuario` conserva `email`, que no existe en la tabla `usuario`: se llena
-  con el correo de la sesión. `contrasenaHash` ya se retiró.
+  `explorar_page` (dos) y `peip_badge`. Los dos de `explorar_page` son listas
+  de eventos y probablemente sean un solo widget.
+- **`_cargarTodo()` hace siete consultas en secuencia.** Se pueden lanzar en
+  paralelo con `Future.wait`; se dejó secuencial porque el manejo de error es
+  un solo `try`.
+- **No hay prueba de integración.** El recorrido de punta a punta se retiró al
+  quitar los datos simulados: cada paso depende de Supabase y probarlo entero
+  exigiría un servidor de prueba. Queda cubierto por pruebas de pantalla y de
+  widget, más la verificación manual del guion del video.
+- `Usuario` conserva `email`, que no existe en la tabla `usuario`: se llena con
+  el correo de la sesión.
