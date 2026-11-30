@@ -4,7 +4,7 @@
 - ID: SPEC-003
 - Fecha: 2026-11-16
 - Autor: Mateo Cuenca
-- Estado: DRAFT
+- Estado: COMPLETED
 - Épica relacionada: Épica 2 - Persistencia de la información (HU-06, HU-07).
   Toca también HU-10, HU-12, HU-13, HU-15 y HU-16 (ver .agents/memory/epics.md)
 

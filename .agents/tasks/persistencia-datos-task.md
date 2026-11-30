@@ -5,7 +5,7 @@
 - Plan asociado: [PLAN-003](../plans/persistencia-datos-plan.md)
 - Spec asociada: [SPEC-003](../specs/persistencia-datos-spec.md)
 - Fecha: 2026-11-17
-- Estado general: NOT_STARTED
+- Estado general: COMPLETED
 
 ## Resumen de Progreso
 - [x] Tarea 1: Widgets de carga y error

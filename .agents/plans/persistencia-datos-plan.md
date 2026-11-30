@@ -4,7 +4,7 @@
 - ID: PLAN-003
 - Spec asociada: [SPEC-003](../specs/persistencia-datos-spec.md)
 - Fecha: 2026-11-16
-- Estado: DRAFT
+- Estado: COMPLETED
 
 ## Resumen de la Solución
 Se introduce una capa de servicios entre `MainScreen` y Supabase. Cada servicio
